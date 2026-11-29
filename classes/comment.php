@@ -8,14 +8,41 @@ class Comment
     {
         $this->database = $database;
     }
-    public function addComment(int $userId, int $postId, string $content): void
+    public function addComment(
+    int $userId,
+    int $postId,
+    string $content,
+    ?int $parentCommentId = null
+): void
 {
     $query = $this->database->prepare(
-        "INSERT INTO postComment (user_id, post_id, content)
-         VALUES (?, ?, ?)"
+        "INSERT INTO postComment 
+            (user_id, post_id, content, parent_comment_id)
+         VALUES (?, ?, ?, ?)"
     );
 
-    $query->execute([$userId, $postId, $content]);
+    $query->execute([
+        $userId,
+        $postId,
+        $content,
+        $parentCommentId
+    ]);
+}
+public function isValidParentComment(
+    int $parentCommentId,
+    int $postId
+): bool
+{
+    $query = $this->database->prepare(
+        "SELECT id FROM postComment
+         WHERE id = ?
+         AND post_id = ?
+         AND parent_comment_id IS NULL"
+    );
+
+    $query->execute([$parentCommentId, $postId]);
+
+    return $query->fetchColumn() !== false;
 }
 public function getComments(int $postId): array
 {
@@ -38,6 +65,29 @@ public function getComments(int $postId): array
 
     return $query->fetchAll(PDO::FETCH_ASSOC);
 }
+
+public function getReplies(int $parentCommentId): array
+{
+    $query = $this->database->prepare(
+        "SELECT postComment.id,
+                postComment.user_id,
+                postComment.content,
+                postComment.createdAt,
+                userAccount.username,
+                userAccount.profilePicture
+         FROM postComment
+         INNER JOIN userAccount
+             ON postComment.user_id = userAccount.id
+         WHERE postComment.parent_comment_id = ?
+         ORDER BY postComment.createdAt ASC,
+                  postComment.id ASC"
+    );
+
+    $query->execute([$parentCommentId]);
+
+    return $query->fetchAll(PDO::FETCH_ASSOC);
+}
+
 public function deleteComment(int $commentId, int $userId): bool
 {
     $query = $this->database->prepare(

@@ -81,6 +81,7 @@ $posts = $postsQuery->fetchAll(PDO::FETCH_ASSOC);
 <a href="userProfile/profile.php">Profile</a> <br>
 <a href="home.php">Feed</a> <br>
 <a href="home.php?page=createPost">Create Post</a> <br>
+<a href="home.php?page=about">About</a> <br>
 <?php if ($isAdmin): ?>
     <a href="admin/index.php">Admin Dashboard</a> <br>
 <?php endif; ?>
@@ -95,6 +96,10 @@ switch ($page) {
 
     case 'feed':
         include 'posts/feed.php';
+        break;
+
+    case 'about':
+        include 'includes/components/aboutContent.php';
         break;
 
     default:

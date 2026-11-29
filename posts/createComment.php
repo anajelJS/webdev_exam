@@ -33,10 +33,37 @@ if ($content === '' || mb_strlen($content, 'UTF-8') > 1000) {
     exit("Comment must contain between 1 and 1000 characters.");
 }
 
+
 $userId = (int) $_SESSION['user_id'];
 
 $comment = new Comment($pdo);
-$comment->addComment($userId, $postId, $content);
+
+$parentCommentId = filter_input(
+    INPUT_POST,
+    'parent_comment_id',
+    FILTER_VALIDATE_INT
+);
+
+if ($parentCommentId !== null) {
+
+    if ($parentCommentId === false || $parentCommentId <= 0) {
+        http_response_code(400);
+        exit("Invalid parent comment ID.");
+    }
+
+    if (!$comment->isValidParentComment($parentCommentId, $postId)) {
+        http_response_code(400);
+        exit("Invalid parent comment.");
+    }
+}
+
+$comment->addComment(
+    $userId,
+    $postId,
+    $content,
+    $parentCommentId
+);
+
 
 if (($_POST['return_to'] ?? '') === 'post') {
     header("Location: viewPost.php?id=" . $postId);

@@ -33,6 +33,8 @@ if (isset($_SESSION['user_id'])) {
 
         <a href="login.php">Log in</a>
 
+        <a href="about.php">About</a>
+
         <p>Grow your profile, nurture your life</p>
 
     </main>

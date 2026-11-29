@@ -112,8 +112,15 @@
 
             </form>
             <?php
-             $comments = $comment->getComments((int) $post['id']);
-                 ?>
+            $postId = (int) $post['id'];
+            $loggedInUserId = (int) $_SESSION['user_id'];
+
+            $comments = $comment->getComments($postId);
+
+            $replyAction = 'posts/createComment.php';
+            $deleteCommentAction = 'posts/deleteComment.php';
+            $returnTo = 'feed';
+            ?>
 
             <div class="comments">
 
@@ -130,7 +137,8 @@
                         </p>
                         <?php if ((int) $singleComment['user_id'] === (int) $_SESSION['user_id']): ?>
 
-                        <form action="posts/deleteComment.php" method="POST">
+                            <form action="posts/deleteComment.php" method="POST"
+                            onsubmit="return confirm('Are you sure you want to delete this comment and all its replies?');">
 
                             <input
                                 type="hidden"
@@ -151,12 +159,17 @@
 
                             <button type="submit">Delete Comment</button>
 
-                        </form>
+                            </form>
 
-                        <?php endif; ?>
+                    <?php endif; ?>
+
+                    <?php
+                    include __DIR__ . '/../includes/components/replyComment.php';
+                    include __DIR__ . '/../includes/components/displayReplies.php';
+                    ?>
+
                     </div>
 
-                
                     <?php endforeach; ?>
 
                 </div>
