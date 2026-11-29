@@ -99,6 +99,9 @@ switch ($page) {
         break;
 
     case 'about':
+        require_once 'classes/platformInfo.php';
+        $platform = new PlatformInfo($pdo);
+        $platformInfo = $platform->get();
         include 'includes/components/aboutContent.php';
         break;
 

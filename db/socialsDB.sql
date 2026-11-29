@@ -90,6 +90,27 @@ CREATE TABLE postComment (
         ON DELETE CASCADE
 );
 
+CREATE TABLE platformInfo (
+    id INT PRIMARY KEY, /* one row only: this id is always 1 */
+    description TEXT NOT NULL,
+    mission TEXT NOT NULL,
+    rules TEXT NOT NULL,
+    contact TEXT NOT NULL,
+    updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+INSERT INTO platformInfo (id, description, mission, rules, contact)
+VALUES (
+    1,
+    'Growum is a small social platform for sharing short posts, comments, and likes. It was built as a first-semester web development project.',
+    'Growum is meant to reduce doomscrolling and encourage intentional social media use. The feed is a simple list of posts. You share something, read a few posts, and then leave. It is not an endless recommendation system.',
+    'Be respectful. Harassment, hate, and threats are not allowed.
+Post your own content. Do not share someone else''s private information.
+Keep posts and comments relevant and honest.
+Administrators can edit or remove posts and comments, and can ban accounts that break these rules.',
+    'Growum is a coursework project. It does not have a public email address, help desk, or support channel. Questions about the project belong with the course.'
+);
+
 CREATE OR REPLACE VIEW postEngagementView AS
 SELECT
     post.id AS post_id,

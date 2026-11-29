@@ -1,5 +1,15 @@
 <?php
 session_start();
+
+require_once 'includes/connection.php';
+require_once 'classes/platformInfo.php';
+
+$platformInfo = null;
+
+if (isset($pdo) && $pdo instanceof PDO) {
+    $platform = new PlatformInfo($pdo);
+    $platformInfo = $platform->get();
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">

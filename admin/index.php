@@ -22,6 +22,7 @@ $page = $_GET['page'] ?? 'dashboard';
     <a href="../home.php">Back to Feed</a>
     <a href="index.php?page=posts">Manage Posts</a> |
     <a href="index.php?page=comments">Manage Comments</a> |
+    <a href="index.php?page=platform">Platform Info</a> |
 </nav>
 
 <hr>
@@ -48,6 +49,9 @@ switch ($page) {
     case 'editComment':
         include __DIR__ . '/comments.php';
         include __DIR__ . '/editComment.php';
+        break;
+    case 'platform':
+        include __DIR__ . '/platform.php';
         break;
     default:
         http_response_code(404);
