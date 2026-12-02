@@ -12,7 +12,23 @@ if (empty($_SESSION['csrf_token'])) {
 define('GROWUM_ADMIN', true);
 
 $page = $_GET['page'] ?? 'dashboard';
+
+require_once '../includes/theme.php';
 ?>
+
+<!DOCTYPE html>
+<html lang="en" data-theme="<?= htmlspecialchars($growumTheme, ENT_QUOTES, 'UTF-8') ?>">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin | Growum</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
 
 <h1>Growum Admin Dashboard 🌱</h1>
 
@@ -23,6 +39,7 @@ $page = $_GET['page'] ?? 'dashboard';
     <a href="index.php?page=posts">Manage Posts</a> |
     <a href="index.php?page=comments">Manage Comments</a> |
     <a href="index.php?page=platform">Platform Info</a> |
+    <a href="index.php?page=appearance">Appearance</a> |
 </nav>
 
 <hr>
@@ -35,6 +52,9 @@ switch ($page) {
 
     case 'users':
         include __DIR__ . '/users.php';
+        break;
+    case 'editUser':
+        include __DIR__ . '/editUser.php';
         break;
     case 'posts':
         include __DIR__ . '/posts.php';
@@ -53,6 +73,9 @@ switch ($page) {
     case 'platform':
         include __DIR__ . '/platform.php';
         break;
+    case 'appearance':
+        include __DIR__ . '/appearance.php';
+        break;
     default:
         http_response_code(404);
         echo "<p>Page not found.</p>";
@@ -65,4 +88,8 @@ switch ($page) {
         
 }
 ?>
+
+</body>
+
+</html>
 

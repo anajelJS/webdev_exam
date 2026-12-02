@@ -61,7 +61,23 @@ $postsQuery = $pdo->prepare(
 $postsQuery->execute([$profileUserId]);
 
 $profilePosts = $postsQuery->fetchAll(PDO::FETCH_ASSOC);
+
+require_once __DIR__ . '/../includes/theme.php';
 ?>
+
+<!DOCTYPE html>
+<html lang="en" data-theme="<?= htmlspecialchars($growumTheme, ENT_QUOTES, 'UTF-8') ?>">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Profile | Growum</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
 
 <h2>
     @<?= htmlspecialchars($user['username'], ENT_QUOTES, 'UTF-8') ?>
@@ -159,3 +175,7 @@ $profilePosts = $postsQuery->fetchAll(PDO::FETCH_ASSOC);
     </div>
 
 <?php endif; ?>
+
+</body>
+
+</html>

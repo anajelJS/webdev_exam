@@ -1,4 +1,24 @@
 
+<?php
+$allowedHomeSections = ['feed', 'pinned', 'hot', 'activity'];
+$homeSection = $_GET['section'] ?? 'feed';
+
+if (!is_string($homeSection) || !in_array($homeSection, $allowedHomeSections, true)) {
+    $homeSection = 'feed';
+}
+?>
+
+<link rel="stylesheet" href="css/style.css">
+
+<nav class="home-tablist" aria-label="Homepage sections">
+    <a class="home-tab<?= $homeSection === 'feed' ? ' is-active' : '' ?>" href="home.php?page=feed&amp;section=feed"<?php if ($homeSection === 'feed'): ?> aria-current="page"<?php endif; ?>>Feed</a>
+    <a class="home-tab<?= $homeSection === 'pinned' ? ' is-active' : '' ?>" href="home.php?page=feed&amp;section=pinned"<?php if ($homeSection === 'pinned'): ?> aria-current="page"<?php endif; ?>>Pinned</a>
+    <a class="home-tab<?= $homeSection === 'hot' ? ' is-active' : '' ?>" href="home.php?page=feed&amp;section=hot"<?php if ($homeSection === 'hot'): ?> aria-current="page"<?php endif; ?>>Hot</a>
+    <a class="home-tab<?= $homeSection === 'activity' ? ' is-active' : '' ?>" href="home.php?page=feed&amp;section=activity"<?php if ($homeSection === 'activity'): ?> aria-current="page"<?php endif; ?>>Activity</a>
+</nav>
+
+<?php if ($homeSection === 'pinned'): ?>
+
 <h2>Sticky posts</h2>
 
 <?php
@@ -78,6 +98,10 @@ foreach ($posts as $stickyPost) {
 
 <?php endif; ?>
 
+<?php endif; ?>
+
+<?php if ($homeSection === 'activity'): ?>
+
 <h2>Latest comments on Growum</h2>
 
 <p>These are the five newest comments and replies from every post.</p>
@@ -110,6 +134,50 @@ foreach ($posts as $stickyPost) {
     <?php endforeach; ?>
 
 <?php endif; ?>
+
+<?php endif; ?>
+
+<?php if ($homeSection === 'hot'): ?>
+
+<h2>Hot Pictures</h2>
+
+<p>These are image posts ranked by likes from the last 7 days.</p>
+
+<?php $hotPictures = $like->getHotPictures(3); ?>
+
+<?php if (empty($hotPictures)): ?>
+
+    <p>No pictures yet.</p>
+
+<?php else: ?>
+
+    <?php foreach ($hotPictures as $hotPicture): ?>
+
+        <p>
+            <img
+                src="uploads/posts/<?= htmlspecialchars($hotPicture['image'], ENT_QUOTES, 'UTF-8') ?>"
+                alt="Hot picture"
+                width="200"
+            >
+            <br>
+            <strong>
+                <?= htmlspecialchars($hotPicture['username'], ENT_QUOTES, 'UTF-8') ?>
+            </strong>
+            <br>
+            <?= (int) $hotPicture['recent_like_count'] ?> likes in the last 7 days
+            <br>
+            <a href="posts/viewPost.php?id=<?= (int) $hotPicture['id'] ?>">
+                View post
+            </a>
+        </p>
+
+    <?php endforeach; ?>
+
+<?php endif; ?>
+
+<?php endif; ?>
+
+<?php if ($homeSection === 'feed'): ?>
 
 <h2>Latest Posts 🌱</h2>
 
@@ -301,5 +369,7 @@ foreach ($posts as $stickyPost) {
                 <?php endforeach; ?>
 
                 <?php endif; ?>
+
+<?php endif; ?>
 
  

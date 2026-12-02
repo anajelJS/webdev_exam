@@ -67,11 +67,23 @@ $users = $query->fetchAll(PDO::FETCH_ASSOC);
             </td>
                     
 <td>
+    <a href="../userProfile/profile.php?id=<?= (int) $user['id'] ?>">
+        View Profile
+    </a>
+
     <?php if ($user['role'] === 'admin'): ?>
 
+        <br>
         Protected
 
     <?php else: ?>
+
+        <a href="index.php?page=editUser&id=<?= (int) $user['id'] ?>">
+            Edit Profile and Settings
+        </a>
+
+        <br>
+        <br>
 
         <form action="updateBanStatus.php" method="POST">
 

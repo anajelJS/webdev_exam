@@ -106,10 +106,11 @@ CREATE TABLE platformInfo (
     mission TEXT NOT NULL,
     rules TEXT NOT NULL,
     contact TEXT NOT NULL,
+    theme VARCHAR(5) NOT NULL DEFAULT 'light',
     updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
-INSERT INTO platformInfo (id, description, mission, rules, contact)
+INSERT INTO platformInfo (id, description, mission, rules, contact, theme)
 VALUES (
     1,
     'Growum is a small social platform for sharing short posts, comments, and likes. It was built as a first-semester web development project.',
@@ -118,7 +119,8 @@ VALUES (
 Post your own content. Do not share someone else''s private information.
 Keep posts and comments relevant and honest.
 Administrators can edit or remove posts and comments, and can ban accounts that break these rules.',
-    'Growum is a coursework project. It does not have a public email address, help desk, or support channel. Questions about the project belong with the course.'
+    'Growum is a coursework project. It does not have a public email address, help desk, or support channel. Questions about the project belong with the course.',
+    'light'
 );
 
 CREATE OR REPLACE VIEW postEngagementView AS

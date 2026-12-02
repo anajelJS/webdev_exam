@@ -7,10 +7,13 @@ if (isset($_SESSION['user_id'])) {
     exit;
 }
 
+require_once 'includes/connection.php';
+require_once 'includes/theme.php';
+
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="<?= htmlspecialchars($growumTheme, ENT_QUOTES, 'UTF-8') ?>">
 
 <head>
     <meta charset="UTF-8">

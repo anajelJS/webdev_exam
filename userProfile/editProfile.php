@@ -5,7 +5,23 @@ $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 require_once '../classes/auth.php';
 $auth = new Auth();
 $auth->requireLogin($pdo);
+
+require_once __DIR__ . '/../includes/theme.php';
 ?>
+
+<!DOCTYPE html>
+<html lang="en" data-theme="<?= htmlspecialchars($growumTheme, ENT_QUOTES, 'UTF-8') ?>">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit profile | Growum</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
 
 <h2>Edit your profile</h2>
 
@@ -50,3 +66,7 @@ $auth->requireLogin($pdo);
 </form>
 
 <a href="profile.php">Cancel</a>
+
+</body>
+
+</html>

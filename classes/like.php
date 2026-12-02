@@ -50,5 +50,36 @@ public function countLikes(int $postId): int
 
     return (int) $query->fetchColumn();
 }
+
+public function getHotPictures(int $limit = 3): array
+{
+    $limit = max(1, $limit);
+
+    $query = $this->database->prepare(
+        "SELECT post.id,
+                post.image,
+                post.createdAt,
+                userAccount.username,
+                (
+                    SELECT COUNT(*)
+                    FROM postLike
+                    WHERE postLike.post_id = post.id
+                      AND postLike.createdAt > NOW() - INTERVAL 7 DAY
+                ) AS recent_like_count
+         FROM post
+         INNER JOIN userAccount
+             ON post.user_id = userAccount.id
+         WHERE post.image IS NOT NULL
+           AND TRIM(post.image) <> ''
+         ORDER BY recent_like_count DESC,
+                  post.createdAt DESC,
+                  post.id DESC
+         LIMIT {$limit}"
+    );
+
+    $query->execute();
+
+    return $query->fetchAll(PDO::FETCH_ASSOC);
+}
 }
 

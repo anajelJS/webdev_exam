@@ -2,6 +2,7 @@
 session_start();
 
 require_once 'includes/connection.php';
+require_once 'includes/theme.php';
 require_once 'classes/platformInfo.php';
 
 $platformInfo = null;
@@ -12,7 +13,7 @@ if (isset($pdo) && $pdo instanceof PDO) {
 }
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="<?= htmlspecialchars($growumTheme, ENT_QUOTES, 'UTF-8') ?>">
 
 <head>
     <meta charset="UTF-8">

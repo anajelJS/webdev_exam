@@ -51,7 +51,23 @@ $postsQuery = $pdo->prepare(
 $postsQuery->execute();
 
 $posts = $postsQuery->fetchAll(PDO::FETCH_ASSOC);
+
+require_once 'includes/theme.php';
 ?>
+
+<!DOCTYPE html>
+<html lang="en" data-theme="<?= htmlspecialchars($growumTheme, ENT_QUOTES, 'UTF-8') ?>">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Growum</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
 
 <?php if (!empty($user['profilePicture'])): ?>
 
@@ -109,3 +125,7 @@ switch ($page) {
         break;
 }
 ?>
+
+</body>
+
+</html>

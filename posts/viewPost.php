@@ -64,8 +64,23 @@ $commentCount = (int) ($post['comment_count'] ?? 0);
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
+
+require_once __DIR__ . '/../includes/theme.php';
 ?>
 
+<!DOCTYPE html>
+<html lang="en" data-theme="<?= htmlspecialchars($growumTheme, ENT_QUOTES, 'UTF-8') ?>">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Post | Growum</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
 
 <h2>Post 🌱</h2>
 
@@ -270,4 +285,8 @@ onsubmit="return confirm('Are you sure you want to delete this comment and all i
 <br>
 
 <a href="../home.php">Back to feed</a>
+
+</body>
+
+</html>
 

@@ -68,6 +68,58 @@ class PlatformInfo
         ]);
     }
 
+    public function getTheme(): string
+    {
+        if (!$this->tableExists()) {
+            return 'light';
+        }
+
+        try {
+            $query = $this->pdo->prepare(
+                "SELECT theme
+                 FROM platformInfo
+                 WHERE id = ?"
+            );
+
+            if ($query === false || $query->execute([self::ROW_ID]) === false) {
+                return 'light';
+            }
+
+            $theme = $query->fetchColumn();
+        } catch (PDOException $e) {
+            return 'light';
+        }
+
+        if ($theme === 'dark') {
+            return 'dark';
+        }
+
+        return 'light';
+    }
+
+    public function updateTheme(string $theme): bool
+    {
+        if ($theme !== 'light' && $theme !== 'dark') {
+            return false;
+        }
+
+        if (!$this->tableExists()) {
+            return false;
+        }
+
+        $query = $this->pdo->prepare(
+            "UPDATE platformInfo
+             SET theme = ?
+             WHERE id = ?"
+        );
+
+        if ($query === false) {
+            return false;
+        }
+
+        return $query->execute([$theme, self::ROW_ID]);
+    }
+
     private function tableExists(): bool
     {
         $query = $this->pdo->prepare("SHOW TABLES LIKE ?");
