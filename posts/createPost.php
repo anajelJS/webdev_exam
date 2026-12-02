@@ -1,6 +1,10 @@
 
 <h2>Create a Post 🌱</h2>
 
+<?php if (($_GET['status'] ?? '') === 'limited'): ?>
+    <p>You can publish 5 posts every 10 minutes. Please wait and try again.</p>
+<?php endif; ?>
+
 <form action="posts/uploadPost.php" method="POST" enctype="multipart/form-data"> <!--enctype="multipart/form-data" tells the browser that this form can send files, not just text.-->
 <input
     type="hidden"

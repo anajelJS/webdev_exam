@@ -1,4 +1,116 @@
 
+<h2>Sticky posts</h2>
+
+<?php
+$stickyPosts = [];
+
+foreach ($posts as $stickyPost) {
+    if ((int) ($stickyPost['isSticky'] ?? 0) !== 1 || empty($stickyPost['image'])) {
+        continue;
+    }
+
+    $stickyPosts[] = $stickyPost;
+
+    if (count($stickyPosts) === 3) {
+        break;
+    }
+}
+?>
+
+<?php if (empty($stickyPosts)): ?>
+
+    <p>No sticky posts yet.</p>
+
+<?php else: ?>
+
+    <?php foreach ($stickyPosts as $stickyPost): ?>
+
+        <p>
+            <img
+                src="uploads/posts/<?= htmlspecialchars($stickyPost['image'], ENT_QUOTES, 'UTF-8') ?>"
+                alt="Sticky post image"
+                width="200"
+            >
+            <br>
+            <strong>
+                <?= htmlspecialchars($stickyPost['username'], ENT_QUOTES, 'UTF-8') ?>
+            </strong>
+            <br>
+            <a href="posts/viewPost.php?id=<?= (int) $stickyPost['id'] ?>">
+                View post
+            </a>
+        </p>
+
+    <?php endforeach; ?>
+
+<?php endif; ?>
+
+<h2>Latest comments on sticky posts</h2>
+
+<p>These are the five newest comments and replies on the featured sticky posts.</p>
+
+<?php $stickyComments = $comment->getLatestStickyComments(5); ?>
+
+<?php if (empty($stickyComments)): ?>
+
+    <p>No comments on sticky posts yet.</p>
+
+<?php else: ?>
+
+    <?php foreach ($stickyComments as $stickyComment): ?>
+
+        <?php
+            $stickyPreview = $stickyComment['content'];
+
+            if (mb_strlen($stickyPreview, 'UTF-8') > 80) {
+                $stickyPreview = mb_substr($stickyPreview, 0, 80, 'UTF-8') . '...';
+            }
+        ?>
+
+        <p>
+            <strong><?= htmlspecialchars($stickyComment['username'], ENT_QUOTES, 'UTF-8') ?></strong>
+            — <?= htmlspecialchars($stickyPreview, ENT_QUOTES, 'UTF-8') ?>
+            <small><?= htmlspecialchars($stickyComment['createdAt'], ENT_QUOTES, 'UTF-8') ?></small>
+            <a href="posts/viewPost.php?id=<?= (int) $stickyComment['post_id'] ?>">View post</a>
+        </p>
+
+    <?php endforeach; ?>
+
+<?php endif; ?>
+
+<h2>Latest comments on Growum</h2>
+
+<p>These are the five newest comments and replies from every post.</p>
+
+<?php $latestComments = $comment->getLatestComments(5); ?>
+
+<?php if (empty($latestComments)): ?>
+
+    <p>No comments yet.</p>
+
+<?php else: ?>
+
+    <?php foreach ($latestComments as $latestComment): ?>
+
+        <?php
+            $preview = $latestComment['content'];
+
+            if (mb_strlen($preview, 'UTF-8') > 80) {
+                $preview = mb_substr($preview, 0, 80, 'UTF-8') . '...';
+            }
+        ?>
+
+        <p>
+            <strong><?= htmlspecialchars($latestComment['username'], ENT_QUOTES, 'UTF-8') ?></strong>
+            — <?= htmlspecialchars($preview, ENT_QUOTES, 'UTF-8') ?>
+            <small><?= htmlspecialchars($latestComment['createdAt'], ENT_QUOTES, 'UTF-8') ?></small>
+            <a href="posts/viewPost.php?id=<?= (int) $latestComment['post_id'] ?>">View post</a>
+        </p>
+
+    <?php endforeach; ?>
+
+<?php endif; ?>
+
 <h2>Latest Posts 🌱</h2>
 
 <?php if (empty($posts)): ?>

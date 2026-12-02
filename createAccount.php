@@ -15,10 +15,6 @@ if (!isset($_POST['createAccount'])) {
     exit("Please submit the registration form.");
 }
 
-if (!empty($_POST['website'])) {
-    exit("Registration rejected.");
-}
-
 $ipAddress = $_SERVER['REMOTE_ADDR'] ?? '';
 
 if (!is_string($ipAddress) || filter_var($ipAddress, FILTER_VALIDATE_IP) === false) {
@@ -35,7 +31,7 @@ $query->execute([$ipAddress]);
 $attemptCount = $query->fetchColumn();
 
 if ($attemptCount >= 20) {
-    exit("Too many registration attempts. Please try again later.");
+    exit("Too many registration attempts. Please wait 10 minutes and try again.");
 }
 
 $query = $pdo->prepare(
@@ -43,6 +39,10 @@ $query = $pdo->prepare(
 );
 
 $query->execute([$ipAddress]);
+
+if (!empty($_POST['website'])) {
+    exit("Registration rejected.");
+}
 
 $fName = $_POST['fName'] ?? null;
 $lName = $_POST['lName'] ?? null;

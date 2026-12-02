@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 require_once "includes/connection.php";
@@ -37,7 +36,7 @@ $query->execute([$user_id]);
 $user = $query->fetch(PDO::FETCH_ASSOC);
 
 $postsQuery = $pdo->prepare(
-    "SELECT post.id, post.user_id, post.content, post.image, post.createdAt,
+    "SELECT post.id, post.user_id, post.content, post.image, post.isSticky, post.createdAt,
             userAccount.username, userAccount.profilePicture,
             postEngagementView.like_count,
             postEngagementView.comment_count

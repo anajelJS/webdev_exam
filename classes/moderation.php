@@ -89,6 +89,31 @@ public function updatePost(int $postId, string $content): bool
 
     return $query->execute([$content, $postId]);
 }
+
+public function setPostSticky(int $postId, bool $isSticky): bool
+{
+    if ($isSticky) {
+        $query = $this->pdo->prepare(
+            "UPDATE post
+             SET isSticky = 1
+             WHERE id = ?
+               AND image IS NOT NULL
+               AND TRIM(image) <> ''"
+        );
+    } else {
+        $query = $this->pdo->prepare(
+            "UPDATE post
+             SET isSticky = 0
+             WHERE id = ?"
+        );
+    }
+
+    if ($query === false) {
+        return false;
+    }
+
+    return $query->execute([$postId]);
+}
 public function deleteComment(int $commentId): bool
 {
     $query = $this->pdo->prepare(

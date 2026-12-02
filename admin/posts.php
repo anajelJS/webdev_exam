@@ -11,6 +11,7 @@ $query = $pdo->prepare(
         post.user_id,
         post.content,
         post.image,
+        post.isSticky,
         post.createdAt,
         userAccount.username
      FROM post
@@ -87,6 +88,24 @@ $posts = $query->fetchAll(PDO::FETCH_ASSOC);
                     <button type="submit">Delete Post</button>
 
                 </form>
+
+                <?php if (trim((string) ($post['image'] ?? '')) !== ''): ?>
+                    <form action="updateStickyPost.php" method="POST">
+                        <input type="hidden" name="csrf_token"
+                            value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+
+                        <input type="hidden" name="post_id"
+                            value="<?= (int) $post['id'] ?>">
+
+                        <?php if ((int) $post['isSticky'] === 1): ?>
+                            <input type="hidden" name="sticky_action" value="unpin">
+                            <button type="submit">Unpin</button>
+                        <?php else: ?>
+                            <input type="hidden" name="sticky_action" value="pin">
+                            <button type="submit">Pin</button>
+                        <?php endif; ?>
+                    </form>
+                <?php endif; ?>
             </td>
 
             </td>

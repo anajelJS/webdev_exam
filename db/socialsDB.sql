@@ -40,6 +40,7 @@ CREATE TABLE post (
     user_id INT NOT NULL,
     content TEXT NOT NULL,
     image VARCHAR(255) DEFAULT NULL,
+    isSticky TINYINT(1) NOT NULL DEFAULT 0,
     createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     FOREIGN KEY (user_id)
@@ -53,6 +54,15 @@ CREATE TABLE registrationAttempts (
     ipAddress VARCHAR(45) NOT NULL,
     attemptedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_registration_ip_time (ipAddress, attemptedAt)
+);
+
+CREATE TABLE loginAttempt (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    ipAddress VARCHAR(45) NOT NULL,
+    username VARCHAR(255) NOT NULL,
+    attemptedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_login_ip_time (ipAddress, attemptedAt),
+    INDEX idx_login_ip_username_time (ipAddress, username, attemptedAt)
 );
 
 CREATE TABLE postLike (

@@ -88,6 +88,57 @@ public function getReplies(int $parentCommentId): array
     return $query->fetchAll(PDO::FETCH_ASSOC);
 }
 
+public function getLatestComments(int $limit = 5): array
+{
+    $limit = max(1, $limit);
+
+    $query = $this->database->prepare(
+        "SELECT postComment.id,
+                postComment.post_id,
+                postComment.content,
+                postComment.createdAt,
+                userAccount.username
+         FROM postComment
+         INNER JOIN post
+             ON postComment.post_id = post.id
+         INNER JOIN userAccount
+             ON postComment.user_id = userAccount.id
+         ORDER BY postComment.createdAt DESC, postComment.id DESC
+         LIMIT {$limit}"
+    );
+
+    $query->execute();
+
+    return $query->fetchAll(PDO::FETCH_ASSOC);
+}
+
+public function getLatestStickyComments(int $limit = 5): array
+{
+    $limit = max(1, $limit);
+
+    $query = $this->database->prepare(
+        "SELECT postComment.id,
+                postComment.post_id,
+                postComment.content,
+                postComment.createdAt,
+                userAccount.username
+         FROM postComment
+         INNER JOIN post
+             ON postComment.post_id = post.id
+         INNER JOIN userAccount
+             ON postComment.user_id = userAccount.id
+         WHERE post.isSticky = 1
+           AND post.image IS NOT NULL
+           AND TRIM(post.image) <> ''
+         ORDER BY postComment.createdAt DESC, postComment.id DESC
+         LIMIT {$limit}"
+    );
+
+    $query->execute();
+
+    return $query->fetchAll(PDO::FETCH_ASSOC);
+}
+
 public function deleteComment(int $commentId, int $userId): bool
 {
     $query = $this->database->prepare(

@@ -4,8 +4,10 @@ session_start();
 require_once "../includes/connection.php";
 require_once "../classes/comment.php";
 require_once "../classes/auth.php";
+require_once "../classes/rateLimit.php";
 
 $auth = new Auth();
+$rateLimit = new RateLimit($pdo);
 
 $auth->requireLogin($pdo);
 $auth->requirePost();
@@ -35,6 +37,10 @@ if ($content === '' || mb_strlen($content, 'UTF-8') > 1000) {
 
 
 $userId = (int) $_SESSION['user_id'];
+
+if ($rateLimit->countUserComments($userId, 10) >= 15) {
+    exit("You have reached the limit of 15 comments and replies every 10 minutes. Please wait and try again.");
+}
 
 $comment = new Comment($pdo);
 

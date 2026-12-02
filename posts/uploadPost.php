@@ -1,10 +1,11 @@
-
 <?php
 session_start();
 require_once '../includes/connection.php';
 require_once "../classes/auth.php";
+require_once "../classes/rateLimit.php";
 
 $auth = new Auth();
+$rateLimit = new RateLimit($pdo);
 
 $auth->requireLogin($pdo);
 $auth->requirePost();
@@ -26,6 +27,11 @@ $hasImage = $image !== null
 
     if (($content === '' && !$hasImage) || mb_strlen($content, 'UTF-8') > 2000) {
     header("Location: ../home.php?page=createPost&status=invalid");
+    exit();
+}
+
+if ($rateLimit->countUserPosts((int) $user_id, 10) >= 5) {
+    header("Location: ../home.php?page=createPost&status=limited");
     exit();
 }
 
