@@ -11,14 +11,14 @@ $platform = new PlatformInfo($pdo);
 $platformInfo = $platform->get();
 ?>
 
-<h2>Platform information</h2>
+<h2 class="g-section-title">Platform information</h2>
 
 <?php if (($_GET['status'] ?? '') === 'saved'): ?>
-    <p>Platform information saved.</p>
+    <p class="g-notice g-notice--success">Platform information saved.</p>
 <?php endif; ?>
 
 <?php if (!is_array($platformInfo)): ?>
-    <p>
+    <p class="g-notice">
         Platform information has not been added to the database yet.
         The About page is still showing its original text.
         Add the platformInfo row in phpMyAdmin, then reload this page.
@@ -26,9 +26,11 @@ $platformInfo = $platform->get();
     <?php return; ?>
 <?php endif; ?>
 
-<p>Write one community rule per line.</p>
+<section class="g-card">
 
-<form action="updatePlatformInfo.php" method="POST">
+<p class="g-lede">This text appears on the About page. Write one community rule per line.</p>
+
+<form class="g-form" action="updatePlatformInfo.php" method="POST">
 
     <input
         type="hidden"
@@ -36,32 +38,32 @@ $platformInfo = $platform->get();
         value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
     >
 
-    <label for="description">What Growum is</label>
-    <br>
-    <textarea id="description" name="description" rows="5" maxlength="2000"><?= htmlspecialchars($platformInfo['description'], ENT_QUOTES, 'UTF-8') ?></textarea>
+    <div class="g-field">
+        <label for="description">What Growum is</label>
+        <textarea id="description" name="description" rows="5" maxlength="2000"><?= htmlspecialchars($platformInfo['description'], ENT_QUOTES, 'UTF-8') ?></textarea>
+    </div>
 
-    <br><br>
+    <div class="g-field">
+        <label for="mission">Mission</label>
+        <textarea id="mission" name="mission" rows="5" maxlength="2000"><?= htmlspecialchars($platformInfo['mission'], ENT_QUOTES, 'UTF-8') ?></textarea>
+    </div>
 
-    <label for="mission">Mission</label>
-    <br>
-    <textarea id="mission" name="mission" rows="5" maxlength="2000"><?= htmlspecialchars($platformInfo['mission'], ENT_QUOTES, 'UTF-8') ?></textarea>
+    <div class="g-field">
+        <label for="rules">Community rules</label>
+        <textarea id="rules" name="rules" rows="8" maxlength="2000"><?= htmlspecialchars($platformInfo['rules'], ENT_QUOTES, 'UTF-8') ?></textarea>
+        <span class="g-field__hint">One rule per line.</span>
+    </div>
 
-    <br><br>
+    <div class="g-field">
+        <label for="contact">Contact</label>
+        <textarea id="contact" name="contact" rows="4" maxlength="2000"><?= htmlspecialchars($platformInfo['contact'], ENT_QUOTES, 'UTF-8') ?></textarea>
+    </div>
 
-    <label for="rules">Community rules</label>
-    <br>
-    <textarea id="rules" name="rules" rows="8" maxlength="2000"><?= htmlspecialchars($platformInfo['rules'], ENT_QUOTES, 'UTF-8') ?></textarea>
-
-    <br><br>
-
-    <label for="contact">Contact</label>
-    <br>
-    <textarea id="contact" name="contact" rows="4" maxlength="2000"><?= htmlspecialchars($platformInfo['contact'], ENT_QUOTES, 'UTF-8') ?></textarea>
-
-    <br><br>
-
-    <button type="submit">Save changes</button>
-
-    <a href="index.php?page=dashboard">Back to overview</a>
+    <div class="g-actions">
+        <button type="submit">Save changes</button>
+        <a class="g-btn g-btn--quiet" href="index.php?page=dashboard">Back to overview</a>
+    </div>
 
 </form>
+
+</section>

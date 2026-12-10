@@ -11,6 +11,9 @@ if (isset($pdo) && $pdo instanceof PDO) {
     $platform = new PlatformInfo($pdo);
     $platformInfo = $platform->get();
 }
+
+$growumBase = '';
+$growumNav = 'about';
 ?>
 <!DOCTYPE html>
 <html lang="en" data-theme="<?= htmlspecialchars($growumTheme, ENT_QUOTES, 'UTF-8') ?>">
@@ -24,21 +27,30 @@ if (isset($pdo) && $pdo instanceof PDO) {
     <link rel="stylesheet" href="css/style.css">
 </head>
 
-<body>
+<body class="g-body g-has-tabbar">
 
-    <main>
+    <?php include 'includes/components/siteHeader.php'; ?>
+
+    <main id="main" class="g-main">
 
         <?php include 'includes/components/aboutContent.php'; ?>
 
-        <a href="index.php">Home</a>
+        <div class="g-actions">
+            <a class="g-btn g-btn--ghost" href="index.php">
+                <span class="g-ico g-ico--home" aria-hidden="true"></span>
+                Home
+            </a>
 
-        <?php if (isset($_SESSION['user_id'])): ?>
-            <a href="home.php">Feed</a>
-        <?php else: ?>
-            <a href="login.php">Log in</a>
-        <?php endif; ?>
+            <?php if (isset($_SESSION['user_id'])): ?>
+                <a class="g-btn" href="home.php">Feed</a>
+            <?php else: ?>
+                <a class="g-btn" href="login.php">Log in</a>
+            <?php endif; ?>
+        </div>
 
     </main>
+
+    <?php include 'includes/components/siteFooter.php'; ?>
 
 </body>
 

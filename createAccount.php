@@ -114,6 +114,17 @@ if (strlen($password) < 8 || strlen($password) > 72) {
     exit();
 }
 
+$query = $pdo->prepare(
+    "SELECT 1 FROM userAccount WHERE email = ? LIMIT 1"
+);
+
+$query->execute([$email]);
+
+if ($query->fetchColumn() !== false) {
+    header("Location: signup.php?status=emailTaken");
+    exit();
+}
+
 $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
 try {
@@ -126,7 +137,8 @@ try {
     exit();
 } catch (PDOException $e) {
     if ($e->getCode() === '23000') {
-        header("Location: signup.php?status=taken");
+        $duplicateKey = preg_match("/key '([^']*\\.)?email'/i", $e->getMessage()) ? 'emailTaken' : 'taken';
+        header("Location: signup.php?status=" . $duplicateKey);
         exit();
     }
 

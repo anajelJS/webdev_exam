@@ -28,12 +28,16 @@ $comment = new Comment($pdo);
 $user_id =  $_SESSION['user_id'];
 
 $query = $pdo->prepare(
-    "SELECT profilePicture FROM userAccount WHERE id = ?"
+    "SELECT username, profilePicture FROM userAccount WHERE id = ?"
 );
 
 $query->execute([$user_id]);
 
 $user = $query->fetch(PDO::FETCH_ASSOC);
+
+if ($user && is_string($user['username'])) {
+    $_SESSION['username'] = $user['username'];
+}
 
 $postsQuery = $pdo->prepare(
     "SELECT post.id, post.user_id, post.content, post.image, post.isSticky, post.createdAt,
@@ -53,6 +57,16 @@ $postsQuery->execute();
 $posts = $postsQuery->fetchAll(PDO::FETCH_ASSOC);
 
 require_once 'includes/theme.php';
+require_once 'includes/components/viewHelpers.php';
+
+$page = $_GET['page'] ?? 'feed';
+
+$growumBase = '';
+$growumNav = match ($page) {
+    'createPost' => 'create',
+    'about' => 'about',
+    default => 'feed',
+};
 ?>
 
 <!DOCTYPE html>
@@ -67,43 +81,31 @@ require_once 'includes/theme.php';
     <link rel="stylesheet" href="css/style.css">
 </head>
 
-<body>
+<body class="g-body g-has-tabbar">
 
-<?php if (!empty($user['profilePicture'])): ?>
+<?php include 'includes/components/siteHeader.php'; ?>
 
-    <img
-        src="uploads/<?= htmlspecialchars($user['profilePicture'], ENT_QUOTES, 'UTF-8') ?>"
-        alt="Profile picture"
-        width="100"
-        height="100"
-        style="object-fit: cover; border-radius: 50%;"
-    >
+<main id="main" class="g-main">
 
-<?php else: ?>
-
-    <p>No profile picture yet.</p>
-
-<?php endif; ?>
-
-<br>
-
-<h2>
-    Welcome <?= htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8') ?>!
-    What would you like to do today?
-</h2>
-
-
-<a href="userProfile/profile.php">Profile</a> <br>
-<a href="home.php">Feed</a> <br>
-<a href="home.php?page=createPost">Create Post</a> <br>
-<a href="home.php?page=about">About</a> <br>
-<?php if ($isAdmin): ?>
-    <a href="admin/index.php">Admin Dashboard</a> <br>
+<?php if ($page === 'feed'): ?>
+    <section class="g-welcome" aria-label="Welcome">
+        <a href="userProfile/profile.php" aria-label="Your profile">
+            <?= growumAvatar($user['profilePicture'] ?? null, $_SESSION['username'], '', 'lg') ?>
+        </a>
+        <div>
+            <h1>Welcome back, <?= htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8') ?>!</h1>
+            <p>What would you like to do today?</p>
+        </div>
+        <div class="g-actions">
+            <a class="g-btn" href="home.php?page=createPost">
+                <span class="g-ico g-ico--edit" aria-hidden="true"></span>
+                Create post
+            </a>
+        </div>
+    </section>
 <?php endif; ?>
 
 <?php
-$page = $_GET['page'] ?? 'feed';
-
 switch ($page) {
     case 'createPost':
         include 'posts/createPost.php';
@@ -121,10 +123,14 @@ switch ($page) {
         break;
 
     default:
-        echo "<h3>Page not found.</h3>";
+        echo '<div class="g-card g-empty"><h3>Page not found.</h3></div>';
         break;
 }
 ?>
+
+</main>
+
+<?php include 'includes/components/siteFooter.php'; ?>
 
 </body>
 

@@ -4,10 +4,16 @@ session_start();
 require_once '../includes/connection.php';
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
+require_once '../classes/auth.php';
+$auth = new Auth();
+
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../login.php");
     exit();
 }
+
+$auth->requirePost();
+$auth->validateCsrf();
 
 if (isset($_POST['updateBio'])) {
     $bio = trim($_POST['bio'] ?? '');

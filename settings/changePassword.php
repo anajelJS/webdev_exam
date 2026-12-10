@@ -11,27 +11,44 @@ if (empty($_SESSION['csrf_token'])) {
 
 <h2>Change password</h2>
 
-<form action="updatePassword.php" method="POST">
+<form class="g-form" action="updatePassword.php" method="POST">
 
-    <input
-        type="password"
-        name="currentPassword"
-        placeholder="Current password"
-        required
-    >
-    
-    <input
-        type="password"
-        name="newPassword"
-        placeholder="New password"
-        required
-    >
-    <input
-        type="password"
-        name="confirmPassword"
-        placeholder="Confirm new password"
-        required
-    >
+    <div class="g-field">
+        <label for="currentPassword">Current password</label>
+        <input
+            type="password"
+            id="currentPassword"
+            name="currentPassword"
+            placeholder="Current password"
+            autocomplete="current-password"
+            required
+        >
+    </div>
+
+    <div class="g-field">
+        <label for="newPassword">New password</label>
+        <input
+            type="password"
+            id="newPassword"
+            name="newPassword"
+            placeholder="New password"
+            autocomplete="new-password"
+            required
+        >
+        <span class="g-field__hint">At least 8 characters. You will be logged out afterwards.</span>
+    </div>
+
+    <div class="g-field">
+        <label for="confirmPassword">Confirm new password</label>
+        <input
+            type="password"
+            id="confirmPassword"
+            name="confirmPassword"
+            placeholder="Confirm new password"
+            autocomplete="new-password"
+            required
+        >
+    </div>
 
     <input
     type="hidden"
@@ -39,10 +56,11 @@ if (empty($_SESSION['csrf_token'])) {
     value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>"
     >
 
-    <button type="submit" name="changePassword">
-        Change password
-    </button>
+    <div class="g-actions">
+        <button type="submit" name="changePassword">
+            Change password
+        </button>
+        <a class="g-btn g-btn--quiet" href="settings.php">Back</a>
+    </div>
 
 </form>
-
-<a href="settings.php">Back</a>

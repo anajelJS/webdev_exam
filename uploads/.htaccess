@@ -1,0 +1,7 @@
+# Uploaded images only. Prevent any PHP or CGI from running in this folder.
+<FilesMatch "\.(?i:php[0-9]?|phtml|phar|cgi|pl)$">
+    Require all denied
+</FilesMatch>
+
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar
+RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phar

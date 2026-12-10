@@ -41,92 +41,107 @@ $hasSafePicture = is_string($pictureName)
 $status = $_GET['status'] ?? '';
 ?>
 
-<h2>Edit Profile and Settings</h2>
+<h2 class="g-section-title">Edit Profile and Settings</h2>
 
-<p>
-    <a href="index.php?page=users">Back to Manage Users</a>
-    |
-    <a href="../userProfile/profile.php?id=<?= (int) $selectedUser['id'] ?>">
+<div class="g-actions">
+    <a class="g-btn g-btn--ghost g-btn--small" href="index.php?page=users">
+        <span class="g-ico g-ico--back" aria-hidden="true"></span>
+        Back to Manage Users
+    </a>
+    <a class="g-btn g-btn--ghost g-btn--small" href="../userProfile/profile.php?id=<?= (int) $selectedUser['id'] ?>">
         View Profile
     </a>
-</p>
+</div>
 
+<div class="g-admin-form">
 <?php if ($status === 'bio'): ?>
-    <p>Biography saved.</p>
+    <p class="g-notice g-notice--success">Biography saved.</p>
 <?php elseif ($status === 'username'): ?>
-    <p>Username saved.</p>
+    <p class="g-notice g-notice--success">Username saved.</p>
 <?php elseif ($status === 'removed'): ?>
-    <p>Profile picture removed.</p>
+    <p class="g-notice g-notice--success">Profile picture removed.</p>
 <?php elseif ($status === 'bioinvalid'): ?>
-    <p>Biography must be 500 characters or fewer.</p>
+    <p class="g-notice g-notice--error">Biography must be 500 characters or fewer.</p>
 <?php elseif ($status === 'usernameinvalid'): ?>
-    <p>Username must be 3–30 characters and use only letters, numbers, and underscores.</p>
+    <p class="g-notice g-notice--error">Username must be 3–30 characters and use only letters, numbers, and underscores.</p>
 <?php elseif ($status === 'taken'): ?>
-    <p>That username is already taken.</p>
+    <p class="g-notice g-notice--error">That username is already taken.</p>
 <?php elseif ($status === 'nopicture'): ?>
-    <p>This user does not have a profile picture.</p>
+    <p class="g-notice g-notice--error">This user does not have a profile picture.</p>
 <?php endif; ?>
+</div>
 
 <?php if ($isProtected): ?>
-    <p>This account is protected.</p>
+    <p class="g-notice">This account is protected.</p>
     <?php return; ?>
 <?php endif; ?>
 
-<p>
-    <strong>Username:</strong>
-    <?= htmlspecialchars($selectedUser['username'], ENT_QUOTES, 'UTF-8') ?>
-</p>
+<section class="g-card g-panel">
+    <div class="g-post__header">
+        <?php if ($hasSafePicture): ?>
+            <img
+                class="g-avatar g-avatar--lg"
+                src="../uploads/<?= htmlspecialchars($pictureName, ENT_QUOTES, 'UTF-8') ?>"
+                alt="Profile picture"
+                width="120"
+            >
+        <?php endif; ?>
+        <div>
+            <p class="g-post__time">Username</p>
+            <strong class="g-post__name"><?= htmlspecialchars($selectedUser['username'], ENT_QUOTES, 'UTF-8') ?></strong>
+        </div>
+    </div>
 
-<?php if ($hasSafePicture): ?>
-    <img
-        src="../uploads/<?= htmlspecialchars($pictureName, ENT_QUOTES, 'UTF-8') ?>"
-        alt="Profile picture"
-        width="120"
-    >
-<?php elseif (is_string($pictureName) && $pictureName !== ''): ?>
-    <p>This profile picture cannot be displayed. You can still remove it.</p>
-<?php else: ?>
-    <p>No profile picture.</p>
-<?php endif; ?>
+    <?php if (!$hasSafePicture && is_string($pictureName) && $pictureName !== ''): ?>
+        <p>This profile picture cannot be displayed. You can still remove it.</p>
+    <?php elseif (!$hasSafePicture): ?>
+        <p class="g-lede">No profile picture.</p>
+    <?php endif; ?>
+</section>
 
+<section class="g-card g-panel">
 <h3>Biography</h3>
 
-<form action="updateUser.php" method="POST">
+<form class="g-form" action="updateUser.php" method="POST">
     <input type="hidden" name="csrf_token"
         value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
     <input type="hidden" name="user_id" value="<?= (int) $selectedUser['id'] ?>">
     <input type="hidden" name="action" value="bio">
 
-    <label for="bio">Biography:</label>
-    <br>
-    <textarea id="bio" name="bio" rows="5" maxlength="500"><?= htmlspecialchars($selectedUser['bio'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
-    <br>
+    <div class="g-field">
+        <label for="bio">Biography:</label>
+        <textarea id="bio" name="bio" rows="5" maxlength="500"><?= htmlspecialchars($selectedUser['bio'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+    </div>
     <button type="submit">Save Biography</button>
 </form>
+</section>
 
+<section class="g-card g-panel">
 <h3>Username</h3>
 
-<form action="updateUser.php" method="POST">
+<form class="g-form" action="updateUser.php" method="POST">
     <input type="hidden" name="csrf_token"
         value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
     <input type="hidden" name="user_id" value="<?= (int) $selectedUser['id'] ?>">
     <input type="hidden" name="action" value="username">
 
-    <label for="username">Username:</label>
-    <br>
-    <input
-        type="text"
-        id="username"
-        name="username"
-        value="<?= htmlspecialchars($selectedUser['username'], ENT_QUOTES, 'UTF-8') ?>"
-        maxlength="30"
-        required
-    >
-    <br>
+    <div class="g-field">
+        <label for="username">Username:</label>
+        <input
+            type="text"
+            id="username"
+            name="username"
+            value="<?= htmlspecialchars($selectedUser['username'], ENT_QUOTES, 'UTF-8') ?>"
+            maxlength="30"
+            required
+        >
+    </div>
     <button type="submit">Save Username</button>
 </form>
+</section>
 
 <?php if ($hasSafePicture || (is_string($pictureName) && $pictureName !== '')): ?>
+    <section class="g-card g-panel g-panel--danger">
     <h3>Profile picture</h3>
 
     <form action="updateUser.php" method="POST">
@@ -137,9 +152,12 @@ $status = $_GET['status'] ?? '';
 
         <button
             type="submit"
+            class="g-btn--danger"
             onclick="return confirm('Remove this profile picture?');"
         >
+            <span class="g-ico g-ico--delete" aria-hidden="true"></span>
             Remove Profile Picture
         </button>
     </form>
+    </section>
 <?php endif; ?>

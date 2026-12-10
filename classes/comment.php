@@ -95,6 +95,7 @@ public function getLatestComments(int $limit = 5): array
     $query = $this->database->prepare(
         "SELECT postComment.id,
                 postComment.post_id,
+                postComment.user_id,
                 postComment.content,
                 postComment.createdAt,
                 userAccount.username
@@ -119,6 +120,7 @@ public function getLatestStickyComments(int $limit = 5): array
     $query = $this->database->prepare(
         "SELECT postComment.id,
                 postComment.post_id,
+                postComment.user_id,
                 postComment.content,
                 postComment.createdAt,
                 userAccount.username

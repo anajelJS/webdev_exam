@@ -66,6 +66,10 @@ if (empty($_SESSION['csrf_token'])) {
 }
 
 require_once __DIR__ . '/../includes/theme.php';
+require_once __DIR__ . '/../includes/components/viewHelpers.php';
+
+$growumBase = '../';
+$growumNav = 'feed';
 ?>
 
 <!DOCTYPE html>
@@ -80,94 +84,95 @@ require_once __DIR__ . '/../includes/theme.php';
     <link rel="stylesheet" href="../css/style.css">
 </head>
 
-<body>
+<body class="g-body g-has-tabbar">
 
-<h2>Post 🌱</h2>
+<?php include __DIR__ . '/../includes/components/siteHeader.php'; ?>
 
-<div style="max-width: 650px; padding: 15px; border: 1px solid #ccc;">
+<main id="main" class="g-main">
 
-    <a href="../userProfile/profile.php?id=<?= (int) $post['user_id'] ?>">
+<a class="g-backlink" href="../home.php">
+    <span class="g-ico g-ico--back" aria-hidden="true"></span>
+    Back to feed
+</a>
 
-        <?php if (!empty($post['profilePicture'])): ?>
+<h1 class="g-visually-hidden">Post by <?= htmlspecialchars($post['username'], ENT_QUOTES, 'UTF-8') ?></h1>
 
-            <img
-                src="../uploads/<?= htmlspecialchars($post['profilePicture'], ENT_QUOTES, 'UTF-8') ?>"
-                alt="Author's profile picture"
-                width="45"
-                height="45"
-                style="object-fit: cover; border-radius: 50%;"
-            >
+<article class="g-post g-post--single">
 
-        <?php endif; ?>
+    <header class="g-post__header">
+        <a class="g-post__author" href="../userProfile/profile.php?id=<?= (int) $post['user_id'] ?>">
+            <?= growumAvatar($post['profilePicture'] ?? null, $post['username'], '../', 'md', "Author's profile picture") ?>
+            <span>
+                <span class="g-post__name"><?= htmlspecialchars($post['username'], ENT_QUOTES, 'UTF-8') ?></span>
+                <small class="g-post__time"><?= htmlspecialchars(growumFormatDate($post['createdAt']), ENT_QUOTES, 'UTF-8') ?></small>
+            </span>
+        </a>
+    </header>
 
-        <strong>
-            <?= htmlspecialchars($post['username'], ENT_QUOTES, 'UTF-8') ?>
-        </strong>
-
-    </a>
-
-    <p>
-        <small>
-            <?= htmlspecialchars($post['createdAt'], ENT_QUOTES, 'UTF-8') ?>
-        </small>
-    </p>
+    <?php if (trim((string) $post['content']) !== ''): ?>
+        <p class="g-post__text"><?= htmlspecialchars($post['content'], ENT_QUOTES, 'UTF-8') ?></p>
+    <?php endif; ?>
 
     <?php if (!empty($post['image'])): ?>
 
-        <img
-            src="../uploads/posts/<?= htmlspecialchars($post['image'], ENT_QUOTES, 'UTF-8') ?>"
-            alt="Post image"
-            style="max-width: 100%;"
-        >
+        <div class="g-post__media">
+            <img
+                src="../uploads/posts/<?= htmlspecialchars($post['image'], ENT_QUOTES, 'UTF-8') ?>"
+                alt="Post image by <?= htmlspecialchars($post['username'], ENT_QUOTES, 'UTF-8') ?>"
+            >
+        </div>
 
     <?php endif; ?>
 
-    <p style="white-space: pre-wrap;">
-        <?= htmlspecialchars($post['content'], ENT_QUOTES, 'UTF-8') ?>
-    </p>
+    <div class="g-post__footer">
+        <form
+            action="<?= $hasLiked ? 'unlikePost.php' : 'likePost.php' ?>"
+            method="POST"
+        >
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
+            >
 
-    <form
-    action="<?= $hasLiked ? 'unlikePost.php' : 'likePost.php' ?>"
-    method="POST"
->
-    <input
-        type="hidden"
-        name="csrf_token"
-        value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
-    >
+            <input
+                type="hidden"
+                name="post_id"
+                value="<?= (int) $post['id'] ?>"
+            >
 
-    <input
-        type="hidden"
-        name="post_id"
-        value="<?= (int) $post['id'] ?>"
-    >
+            <button type="submit" class="g-like<?= $hasLiked ? ' is-liked' : '' ?>">
+                <span class="g-ico <?= $hasLiked ? 'g-ico--like-filled' : 'g-ico--like' ?>" aria-hidden="true"></span>
+                <?= $hasLiked ? 'Unlike' : 'Like' ?>
+                · <?= $likeCount ?>
+            </button>
+            <input
+                type="hidden"
+                name="return_to"
+                value="post"
+            >
+        </form>
 
-    <button type="submit">
-        <?= $hasLiked ? '💔 Unlike' : '❤️ Like' ?>
-        (<?= $likeCount ?>)
-    </button>
-    <input
-        type="hidden"
-        name="return_to"
-        value="post"
-    >
-</form>   
-    <p>💬 <?= $commentCount ?> comments</p>
-    <?php
-    $postOwnerId = (int) $post['user_id'];
-    $deletePostAction = 'deletePost.php';
+        <span class="g-meta-link">
+            <span class="g-ico g-ico--comment" aria-hidden="true"></span>
+            <?= $commentCount ?> <?= $commentCount === 1 ? 'comment' : 'comments' ?>
+        </span>
 
-    include __DIR__ . '/../includes/components/deletePostButton.php';
-?>
+        <?php
+        $postOwnerId = (int) $post['user_id'];
+        $deletePostAction = 'deletePost.php';
 
+        include __DIR__ . '/../includes/components/deletePostButton.php';
+        ?>
+    </div>
 
-</div>
+</article>
 
-<br>
+<h2 class="g-comments-title g-section-title">
+    Comments <span class="g-count">(<?= $commentCount ?>)</span>
+</h2>
 
-<h3>Comments 💬</h3>
-
-<form action="createComment.php" method="POST">
+<form class="g-comment-form" action="createComment.php" method="POST">
 
     <input
         type="hidden"
@@ -187,7 +192,9 @@ require_once __DIR__ . '/../includes/theme.php';
         value="post"
     >
 
+    <label class="g-visually-hidden" for="comment-content">Write a comment</label>
     <textarea
+        id="comment-content"
         name="content"
         placeholder="Write a comment..."
         maxlength="1000"
@@ -200,21 +207,28 @@ require_once __DIR__ . '/../includes/theme.php';
 
 <?php if (empty($comments)): ?>
 
-    <p>No comments yet. Be the first to comment!</p>
+    <div class="g-card g-card--soft g-empty g-empty--comments">
+        <p>No comments yet. Be the first to comment!</p>
+    </div>
 
 <?php else: ?>
 
+    <div class="g-comments">
     <?php foreach ($comments as $singleComment): ?>
 
         <div class="comment">
 
-            <strong>
-                <?= htmlspecialchars(
-                    $singleComment['username'],
-                    ENT_QUOTES,
-                    'UTF-8'
-                ) ?>
-            </strong>
+            <div class="g-comment__head">
+                <?= growumAvatar($singleComment['profilePicture'] ?? null, $singleComment['username'], '../', 'sm') ?>
+                <a class="g-comment__name" href="../userProfile/profile.php?id=<?= (int) $singleComment['user_id'] ?>">
+                    <?= htmlspecialchars(
+                        $singleComment['username'],
+                        ENT_QUOTES,
+                        'UTF-8'
+                    ) ?>
+                </a>
+                <small class="g-comment__time"><?= htmlspecialchars(growumFormatDate($singleComment['createdAt']), ENT_QUOTES, 'UTF-8') ?></small>
+            </div>
 
             <p>
                 <?= nl2br(htmlspecialchars(
@@ -224,6 +238,7 @@ require_once __DIR__ . '/../includes/theme.php';
                 )) ?>
             </p>
 
+            <div class="g-comment__tools">
             <?php if (
                 (int) $singleComment['user_id'] === $loggedInUserId
             ): ?>
@@ -255,7 +270,7 @@ onsubmit="return confirm('Are you sure you want to delete this comment and all i
                         value="post"
                     >
 
-                    <button type="submit">
+                    <button type="submit" class="g-btn--danger-quiet">
                         Delete Comment
                     </button>
 
@@ -269,22 +284,32 @@ onsubmit="return confirm('Are you sure you want to delete this comment and all i
                 $returnTo = 'post';
 
                 include __DIR__ . '/../includes/components/replyComment.php';
-                include __DIR__ . '/../includes/components/displayReplies.php';
                 ?>
+            </div>
+
+            <?php include __DIR__ . '/../includes/components/displayReplies.php'; ?>
 
 </div>
 
 <?php endforeach; ?>
+    </div>
 
 <?php endif; ?>
 
-<a href="../userProfile/profile.php?id=<?= (int) $post['user_id'] ?>">
-    Back to profile
-</a>
+<div class="g-actions">
+    <a class="g-btn g-btn--ghost" href="../userProfile/profile.php?id=<?= (int) $post['user_id'] ?>">
+        <span class="g-ico g-ico--profile" aria-hidden="true"></span>
+        Back to profile
+    </a>
+    <a class="g-btn g-btn--ghost" href="../home.php">
+        <span class="g-ico g-ico--home" aria-hidden="true"></span>
+        Back to feed
+    </a>
+</div>
 
-<br>
+</main>
 
-<a href="../home.php">Back to feed</a>
+<?php include __DIR__ . '/../includes/components/siteFooter.php'; ?>
 
 </body>
 

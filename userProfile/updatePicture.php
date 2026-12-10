@@ -5,8 +5,10 @@ require_once '../includes/connection.php';
 require_once '../classes/auth.php';
 $auth = new Auth();
 $auth->requireLogin($pdo);
+$auth->requirePost();
+$auth->validateCsrf();
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_POST['uploadPicture'])) {
+if (!isset($_POST['uploadPicture'])) {
     header("Location: editProfile.php?status=error");
     exit();
 }

@@ -5,9 +5,15 @@
     Your account information will be permanently deleted.
 </p>
 
-<form action="updateDeleteAccount.php" method="POST">
+<form class="g-form" action="updateDeleteAccount.php" method="POST">
 
-<label for="confirmDelete">
+    <input
+        type="hidden"
+        name="csrf_token"
+        value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
+    >
+
+    <label class="g-check" for="confirmDelete">
         <input
             type="checkbox"
             id="confirmDelete"
@@ -16,12 +22,13 @@
         >
         I understand that my account will be permanently deleted.
     </label>
-    <br>
-    <button type="submit" name="deleteAccount">
-        Permanently delete my account
-    </button>
-    <button type="button" onclick="window.location.href='settings.php'">
-        Back
-    </button>
+
+    <div class="g-actions">
+        <button type="submit" name="deleteAccount" class="g-btn--danger">
+            Permanently delete my account
+        </button>
+        <a class="g-btn g-btn--quiet" href="settings.php">
+            Back
+        </a>
+    </div>
 </form>
-<br>

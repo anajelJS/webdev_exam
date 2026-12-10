@@ -1,0 +1,18 @@
+# Growum PHP and access settings.
+# The release builder (dev/release/buildRelease.php) copies this file and enables
+# the cookie_secure line, because secure cookies are only sent over HTTPS and
+# local XAMPP runs on plain http://localhost.
+
+php_flag display_errors off
+php_flag display_startup_errors off
+php_flag log_errors on
+
+php_flag session.cookie_httponly on
+php_value session.cookie_samesite Lax
+php_flag session.use_strict_mode on
+php_flag session.use_only_cookies on
+# php_flag session.cookie_secure on
+
+<FilesMatch "\.(sql|md|log|ini|json|example\.php)$">
+    Require all denied
+</FilesMatch>

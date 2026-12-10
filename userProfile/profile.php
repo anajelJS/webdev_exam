@@ -63,6 +63,11 @@ $postsQuery->execute([$profileUserId]);
 $profilePosts = $postsQuery->fetchAll(PDO::FETCH_ASSOC);
 
 require_once __DIR__ . '/../includes/theme.php';
+require_once __DIR__ . '/../includes/components/viewHelpers.php';
+
+$growumBase = '../';
+$growumNav = $isOwnProfile ? 'profile' : '';
+$profileStatus = $_GET['status'] ?? '';
 ?>
 
 <!DOCTYPE html>
@@ -77,104 +82,132 @@ require_once __DIR__ . '/../includes/theme.php';
     <link rel="stylesheet" href="../css/style.css">
 </head>
 
-<body>
+<body class="g-body g-has-tabbar">
 
-<h2>
-    @<?= htmlspecialchars($user['username'], ENT_QUOTES, 'UTF-8') ?>
-</h2>
+<?php include __DIR__ . '/../includes/components/siteHeader.php'; ?>
 
-<h3>
-    <?= htmlspecialchars($user['fName'] . ' ' . $user['lName'], ENT_QUOTES, 'UTF-8') ?>
-</h3>
+<main id="main" class="g-main">
 
-<p>
-    <?= htmlspecialchars($user['bio'] ?? 'No bio yet.', ENT_QUOTES, 'UTF-8') ?> 
-</p>
-<div class="profile-stats">
-    <p>
-        🌱 Posts: <?= (int) ($user['total_posts'] ?? 0) ?>
+<?php if ($isOwnProfile && $profileStatus === 'pictureUpdated'): ?>
+    <p class="g-notice g-notice--success">Your profile picture has been updated.</p>
+<?php elseif ($isOwnProfile && $profileStatus === 'updated'): ?>
+    <p class="g-notice g-notice--success">Your bio has been saved.</p>
+<?php endif; ?>
+
+<section class="g-profile" aria-labelledby="profile-handle">
+
+    <div class="g-profile__banner" aria-hidden="true"></div>
+
+    <div class="g-profile__avatar">
+        <?= growumAvatar($user['profilePicture'] ?? null, $user['username'], '../', 'xl', 'Profile picture') ?>
+    </div>
+
+    <h1 class="g-profile__handle" id="profile-handle">
+        @<?= htmlspecialchars($user['username'], ENT_QUOTES, 'UTF-8') ?>
+    </h1>
+
+    <p class="g-profile__name">
+        <?= htmlspecialchars($user['fName'] . ' ' . $user['lName'], ENT_QUOTES, 'UTF-8') ?>
     </p>
 
-    <p>
-        ❤️ Likes received: <?= (int) ($user['total_likes_received'] ?? 0) ?>
-    </p>
-</div>
+    <?php if (!empty($user['bio'])): ?>
+        <p class="g-profile__bio"><?= htmlspecialchars($user['bio'], ENT_QUOTES, 'UTF-8') ?></p>
+    <?php else: ?>
+        <p class="g-profile__bio g-profile__bio--empty">No bio yet.</p>
+    <?php endif; ?>
 
-<?php if (!empty($user['profilePicture'])): ?>
+    <div class="g-stats profile-stats">
+        <div>
+            <strong><?= (int) ($user['total_posts'] ?? 0) ?></strong>
+            <span>Posts</span>
+        </div>
+        <div>
+            <strong><?= (int) ($user['total_likes_received'] ?? 0) ?></strong>
+            <span>Likes received</span>
+        </div>
+    </div>
 
-<img
-    src="../uploads/<?= htmlspecialchars($user['profilePicture'], ENT_QUOTES, 'UTF-8') ?>"
-    alt="Profile picture"
-    width="100"
-    height="100"
-    style="object-fit: cover; border-radius: 50%;"
->
+</section>
+
+<?php if ($isOwnProfile): ?>
+
+<ul class="g-menu" aria-label="Your account">
+    <li>
+        <a class="g-menu__item" href="editProfile.php">
+            <span class="g-ico g-ico--edit" aria-hidden="true"></span>
+            Edit profile
+        </a>
+    </li>
+    <li>
+        <a class="g-menu__item" href="../settings/settings.php">
+            <span class="g-ico g-ico--settings" aria-hidden="true"></span>
+            Account settings
+        </a>
+    </li>
+    <li>
+        <a class="g-menu__item" href="../home.php?page=about">
+            <span class="g-ico g-ico--about" aria-hidden="true"></span>
+            About
+        </a>
+    </li>
+    <li>
+        <a class="g-menu__item g-menu__item--danger" href="../logout.php">
+            <span class="g-ico g-ico--logout" aria-hidden="true"></span>
+            Logout
+        </a>
+    </li>
+</ul>
 
 <?php else: ?>
 
-<p>No profile picture yet.</p>
+<div class="g-actions">
+    <a class="g-btn g-btn--ghost" href="../home.php">
+        <span class="g-ico g-ico--back" aria-hidden="true"></span>
+        Back to feed
+    </a>
+</div>
 
 <?php endif; ?>
 
-<br>
-<?php if ($isOwnProfile): ?>
-
-<a href="../logout.php">Logout</a> <br>
-<a href="../settings/settings.php">Account settings</a> <br>
-<a href="editProfile.php">Edit profile</a> <br>
-
-<?php endif; ?>
-
-<a href="../home.php">Back to feed</a>
-<h3>Posts 🌱</h3>
+<h2 class="g-section-title">Posts</h2>
 
 <?php if (empty($profilePosts)): ?>
 
-    <p>No posts yet.</p>
+    <div class="g-card g-empty"><p>No posts yet.</p></div>
 
 <?php else: ?>
 
-    <div style="
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
-        max-width: 650px;
-    ">
- 
+    <div class="g-grid">
         <?php foreach ($profilePosts as $post): ?>
-     <a href="../posts/viewPost.php?id=<?= (int) $post['id'] ?>">
-            <div style="
-                border: 1px solid #ccc;
-                padding: 5px;
-            ">
 
-                <?php if (!empty($post['image'])): ?>
+            <?php if (!empty($post['image'])): ?>
 
+                <a class="g-grid__tile" href="../posts/viewPost.php?id=<?= (int) $post['id'] ?>">
                     <img
                         src="../uploads/posts/<?= htmlspecialchars($post['image'], ENT_QUOTES, 'UTF-8') ?>"
                         alt="Post image"
-                        style="
-                            width: 100%;
-                            aspect-ratio: 1;
-                            object-fit: cover;
-                        "
+                        loading="lazy"
                     >
+                </a>
 
-                <?php else: ?>
+            <?php else: ?>
 
+                <a class="g-grid__tile g-grid__tile--text" href="../posts/viewPost.php?id=<?= (int) $post['id'] ?>">
                     <p>
                         <?= htmlspecialchars($post['content'], ENT_QUOTES, 'UTF-8') ?>
                     </p>
+                </a>
 
-                <?php endif; ?>
+            <?php endif; ?>
 
-            </div>
-            </a>
         <?php endforeach; ?>
-        
     </div>
 
 <?php endif; ?>
+
+</main>
+
+<?php include __DIR__ . '/../includes/components/siteFooter.php'; ?>
 
 </body>
 

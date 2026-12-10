@@ -1,2 +1,30 @@
+# Local database credentials — never commit real passwords
 includes/constants.php
-uploads/
+
+# Uploaded files: ignore everything under uploads/, then allow only
+# the security rules file and the fictional demo images needed by db/socialsDB.sql
+uploads/*
+!uploads/.htaccess
+!uploads/posts/
+uploads/posts/*
+
+# Demo profile pictures (avatars)
+!uploads/0699ae5bca5a3a0dc3893daf57402d7f.jpg
+!uploads/1340168a84615788b54b8b88a071ac3d.jpg
+!uploads/3f3ff8c5cf7b87874c598e8f81c7ab75.jpg
+!uploads/7f05638f69524449031a7c247dc71c99.jpg
+!uploads/882a7de595b85f41042c85b7c6f04b88.jpg
+!uploads/88d151a7f979cdcb9431a7044ac7ec70.jpg
+!uploads/c533df90b267e5302304d61c8bc6b8bb.jpg
+!uploads/ef513563f4a44b98e36f85e3f0069682.jpg
+
+# Demo post images
+!uploads/posts/122e46ff0b22fcfde3839b66d939aa6a.jpg
+!uploads/posts/12946f3ebb934943daa06dd0590c2860.jpg
+!uploads/posts/221cfad6bb8f96b84a8b12b93f2219bd.jpg
+!uploads/posts/2475b83b4e85bc9740eb52d6f96acfa0.jpg
+!uploads/posts/3e18c81e8a12e7cb45314f7ac7a2a886.jpg
+!uploads/posts/496327b0d79e1f2278d089e10c4870b7.jpg
+!uploads/posts/9587a55e768142ce5bf61366fa2df462.jpg
+!uploads/posts/aea78b86fc184bf41a4f4b5f76733d38.jpg
+!uploads/posts/dae70d09e291fe00273816991bae9e6a.jpg

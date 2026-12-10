@@ -22,7 +22,8 @@ if ($postOwnerId !== $loggedInUserId) {
         value="<?= (int) $postId ?>"
     >
 
-    <button type="submit" name="deletePost">
+    <button type="submit" name="deletePost" class="g-btn--danger-quiet">
+        <span class="g-ico g-ico--delete" aria-hidden="true"></span>
         Delete Post
     </button>
 </form>

@@ -6,20 +6,20 @@ $homeSection = $_GET['section'] ?? 'feed';
 if (!is_string($homeSection) || !in_array($homeSection, $allowedHomeSections, true)) {
     $homeSection = 'feed';
 }
+
+require_once __DIR__ . '/../includes/components/viewHelpers.php';
 ?>
 
-<link rel="stylesheet" href="css/style.css">
-
 <nav class="home-tablist" aria-label="Homepage sections">
-    <a class="home-tab<?= $homeSection === 'feed' ? ' is-active' : '' ?>" href="home.php?page=feed&amp;section=feed"<?php if ($homeSection === 'feed'): ?> aria-current="page"<?php endif; ?>>Feed</a>
-    <a class="home-tab<?= $homeSection === 'pinned' ? ' is-active' : '' ?>" href="home.php?page=feed&amp;section=pinned"<?php if ($homeSection === 'pinned'): ?> aria-current="page"<?php endif; ?>>Pinned</a>
-    <a class="home-tab<?= $homeSection === 'hot' ? ' is-active' : '' ?>" href="home.php?page=feed&amp;section=hot"<?php if ($homeSection === 'hot'): ?> aria-current="page"<?php endif; ?>>Hot</a>
-    <a class="home-tab<?= $homeSection === 'activity' ? ' is-active' : '' ?>" href="home.php?page=feed&amp;section=activity"<?php if ($homeSection === 'activity'): ?> aria-current="page"<?php endif; ?>>Activity</a>
+    <a class="home-tab<?= $homeSection === 'feed' ? ' is-active' : '' ?>" href="home.php?page=feed&amp;section=feed"<?php if ($homeSection === 'feed'): ?> aria-current="page"<?php endif; ?>><span class="g-ico g-ico--feed" aria-hidden="true"></span>Feed</a>
+    <a class="home-tab<?= $homeSection === 'pinned' ? ' is-active' : '' ?>" href="home.php?page=feed&amp;section=pinned"<?php if ($homeSection === 'pinned'): ?> aria-current="page"<?php endif; ?>><span class="g-ico g-ico--pin" aria-hidden="true"></span>Pinned</a>
+    <a class="home-tab<?= $homeSection === 'hot' ? ' is-active' : '' ?>" href="home.php?page=feed&amp;section=hot"<?php if ($homeSection === 'hot'): ?> aria-current="page"<?php endif; ?>><span class="g-ico g-ico--flame" aria-hidden="true"></span>Hot</a>
+    <a class="home-tab<?= $homeSection === 'activity' ? ' is-active' : '' ?>" href="home.php?page=feed&amp;section=activity"<?php if ($homeSection === 'activity'): ?> aria-current="page"<?php endif; ?>><span class="g-ico g-ico--comment" aria-hidden="true"></span>Activity</a>
 </nav>
 
 <?php if ($homeSection === 'pinned'): ?>
 
-<h2>Sticky posts</h2>
+<h2 class="g-section-title">Sticky posts</h2>
 
 <?php
 $stickyPosts = [];
@@ -39,44 +39,45 @@ foreach ($posts as $stickyPost) {
 
 <?php if (empty($stickyPosts)): ?>
 
-    <p>No sticky posts yet.</p>
+    <div class="g-card g-empty"><p>No sticky posts yet.</p></div>
 
 <?php else: ?>
 
+    <div class="g-pinned-list">
     <?php foreach ($stickyPosts as $stickyPost): ?>
 
-        <p>
+        <a class="g-feature" href="posts/viewPost.php?id=<?= (int) $stickyPost['id'] ?>">
             <img
                 src="uploads/posts/<?= htmlspecialchars($stickyPost['image'], ENT_QUOTES, 'UTF-8') ?>"
-                alt="Sticky post image"
-                width="200"
+                alt="Sticky post image by <?= htmlspecialchars($stickyPost['username'], ENT_QUOTES, 'UTF-8') ?>"
+                loading="lazy"
             >
-            <br>
-            <strong>
-                <?= htmlspecialchars($stickyPost['username'], ENT_QUOTES, 'UTF-8') ?>
-            </strong>
-            <br>
-            <a href="posts/viewPost.php?id=<?= (int) $stickyPost['id'] ?>">
-                View post
-            </a>
-        </p>
+            <span class="g-feature__body">
+                <?= growumAvatar($stickyPost['profilePicture'] ?? null, $stickyPost['username'], '', 'sm') ?>
+                <span class="g-feature__name"><?= htmlspecialchars($stickyPost['username'], ENT_QUOTES, 'UTF-8') ?></span>
+                <span class="g-badge"><span class="g-ico g-ico--pin" aria-hidden="true"></span>Pinned</span>
+                <span class="g-feature__cta">View post</span>
+            </span>
+        </a>
 
     <?php endforeach; ?>
+    </div>
 
 <?php endif; ?>
 
-<h2>Latest comments on sticky posts</h2>
+<h2 class="g-section-title">Latest comments on sticky posts</h2>
 
-<p>These are the five newest comments and replies on the featured sticky posts.</p>
+<p class="g-lede">These are the five newest comments and replies on the featured sticky posts.</p>
 
 <?php $stickyComments = $comment->getLatestStickyComments(5); ?>
 
 <?php if (empty($stickyComments)): ?>
 
-    <p>No comments on sticky posts yet.</p>
+    <div class="g-card g-empty g-empty--comments"><p>No comments on sticky posts yet.</p></div>
 
 <?php else: ?>
 
+    <ul class="g-activity">
     <?php foreach ($stickyComments as $stickyComment): ?>
 
         <?php
@@ -87,14 +88,17 @@ foreach ($posts as $stickyPost) {
             }
         ?>
 
-        <p>
-            <strong><?= htmlspecialchars($stickyComment['username'], ENT_QUOTES, 'UTF-8') ?></strong>
-            — <?= htmlspecialchars($stickyPreview, ENT_QUOTES, 'UTF-8') ?>
-            <small><?= htmlspecialchars($stickyComment['createdAt'], ENT_QUOTES, 'UTF-8') ?></small>
-            <a href="posts/viewPost.php?id=<?= (int) $stickyComment['post_id'] ?>">View post</a>
-        </p>
+        <li class="g-activity__item">
+            <div class="g-activity__top">
+                <a class="g-comment__name" href="userProfile/profile.php?id=<?= (int) $stickyComment['user_id'] ?>"><?= htmlspecialchars($stickyComment['username'], ENT_QUOTES, 'UTF-8') ?></a>
+                <small class="g-comment__time"><?= htmlspecialchars(growumFormatDate($stickyComment['createdAt']), ENT_QUOTES, 'UTF-8') ?></small>
+            </div>
+            <p class="g-activity__quote">“<?= htmlspecialchars($stickyPreview, ENT_QUOTES, 'UTF-8') ?>”</p>
+            <a class="g-activity__link" href="posts/viewPost.php?id=<?= (int) $stickyComment['post_id'] ?>">View post</a>
+        </li>
 
     <?php endforeach; ?>
+    </ul>
 
 <?php endif; ?>
 
@@ -102,18 +106,19 @@ foreach ($posts as $stickyPost) {
 
 <?php if ($homeSection === 'activity'): ?>
 
-<h2>Latest comments on Growum</h2>
+<h2 class="g-section-title">Latest comments on Growum</h2>
 
-<p>These are the five newest comments and replies from every post.</p>
+<p class="g-lede">These are the five newest comments and replies from every post.</p>
 
 <?php $latestComments = $comment->getLatestComments(5); ?>
 
 <?php if (empty($latestComments)): ?>
 
-    <p>No comments yet.</p>
+    <div class="g-card g-empty g-empty--comments"><p>No comments yet.</p></div>
 
 <?php else: ?>
 
+    <ul class="g-activity">
     <?php foreach ($latestComments as $latestComment): ?>
 
         <?php
@@ -124,14 +129,17 @@ foreach ($posts as $stickyPost) {
             }
         ?>
 
-        <p>
-            <strong><?= htmlspecialchars($latestComment['username'], ENT_QUOTES, 'UTF-8') ?></strong>
-            — <?= htmlspecialchars($preview, ENT_QUOTES, 'UTF-8') ?>
-            <small><?= htmlspecialchars($latestComment['createdAt'], ENT_QUOTES, 'UTF-8') ?></small>
-            <a href="posts/viewPost.php?id=<?= (int) $latestComment['post_id'] ?>">View post</a>
-        </p>
+        <li class="g-activity__item">
+            <div class="g-activity__top">
+                <a class="g-comment__name" href="userProfile/profile.php?id=<?= (int) $latestComment['user_id'] ?>"><?= htmlspecialchars($latestComment['username'], ENT_QUOTES, 'UTF-8') ?></a>
+                <small class="g-comment__time"><?= htmlspecialchars(growumFormatDate($latestComment['createdAt']), ENT_QUOTES, 'UTF-8') ?></small>
+            </div>
+            <p class="g-activity__quote">“<?= htmlspecialchars($preview, ENT_QUOTES, 'UTF-8') ?>”</p>
+            <a class="g-activity__link" href="posts/viewPost.php?id=<?= (int) $latestComment['post_id'] ?>">View post</a>
+        </li>
 
     <?php endforeach; ?>
+    </ul>
 
 <?php endif; ?>
 
@@ -139,39 +147,39 @@ foreach ($posts as $stickyPost) {
 
 <?php if ($homeSection === 'hot'): ?>
 
-<h2>Hot Pictures</h2>
+<h2 class="g-section-title">Hot Pictures</h2>
 
-<p>These are image posts ranked by likes from the last 7 days.</p>
+<p class="g-lede">These are image posts ranked by likes from the last 7 days.</p>
 
 <?php $hotPictures = $like->getHotPictures(3); ?>
 
 <?php if (empty($hotPictures)): ?>
 
-    <p>No pictures yet.</p>
+    <div class="g-card g-empty"><p>No pictures yet.</p></div>
 
 <?php else: ?>
 
-    <?php foreach ($hotPictures as $hotPicture): ?>
+    <div class="g-hot-grid">
+    <?php foreach ($hotPictures as $hotRank => $hotPicture): ?>
 
-        <p>
+        <a class="g-feature" href="posts/viewPost.php?id=<?= (int) $hotPicture['id'] ?>">
             <img
                 src="uploads/posts/<?= htmlspecialchars($hotPicture['image'], ENT_QUOTES, 'UTF-8') ?>"
-                alt="Hot picture"
-                width="200"
+                alt="Hot picture by <?= htmlspecialchars($hotPicture['username'], ENT_QUOTES, 'UTF-8') ?>"
+                loading="lazy"
             >
-            <br>
-            <strong>
-                <?= htmlspecialchars($hotPicture['username'], ENT_QUOTES, 'UTF-8') ?>
-            </strong>
-            <br>
-            <?= (int) $hotPicture['recent_like_count'] ?> likes in the last 7 days
-            <br>
-            <a href="posts/viewPost.php?id=<?= (int) $hotPicture['id'] ?>">
-                View post
-            </a>
-        </p>
+            <span class="g-feature__body">
+                <span class="g-hot-rank" aria-label="Rank <?= $hotRank + 1 ?>"><?= $hotRank + 1 ?></span>
+                <span class="g-feature__name"><?= htmlspecialchars($hotPicture['username'], ENT_QUOTES, 'UTF-8') ?></span>
+                <span class="g-badge">
+                    <span class="g-ico g-ico--like-filled" aria-hidden="true"></span>
+                    <?= (int) $hotPicture['recent_like_count'] ?> likes in the last 7 days
+                </span>
+            </span>
+        </a>
 
     <?php endforeach; ?>
+    </div>
 
 <?php endif; ?>
 
@@ -179,60 +187,54 @@ foreach ($posts as $stickyPost) {
 
 <?php if ($homeSection === 'feed'): ?>
 
-<h2>Latest Posts 🌱</h2>
+<a class="g-compose-link" href="home.php?page=createPost">
+    <span class="g-compose-link__plus"><span class="g-ico g-ico--create" aria-hidden="true"></span></span>
+    <span>Share something with the community…</span>
+</a>
+
+<h2 class="g-section-title">Latest Posts</h2>
 
 <?php if (empty($posts)): ?>
 
-    <p>No posts yet. Be the first to share something!</p>
+    <div class="g-card g-empty"><p>No posts yet. Be the first to share something!</p></div>
 
 <?php else: ?>
 
+    <div class="g-feed">
     <?php foreach ($posts as $post): ?>
 
-                <div
+        <article
             id="post-<?= (int) $post['id'] ?>"
-            style="padding: 15px; border: 1px solid #ccc; margin-bottom: 15px;"
+            class="g-post<?= (int) ($post['isSticky'] ?? 0) === 1 ? ' g-post--sticky' : '' ?>"
         >
 
-                    <a href="userProfile/profile.php?id=<?= (int) $post['user_id'] ?>">
+            <header class="g-post__header">
+                <a class="g-post__author" href="userProfile/profile.php?id=<?= (int) $post['user_id'] ?>">
+                    <?= growumAvatar($post['profilePicture'] ?? null, $post['username'], '') ?>
+                    <span>
+                        <span class="g-post__name"><?= htmlspecialchars($post['username'], ENT_QUOTES, 'UTF-8') ?></span>
+                        <small class="g-post__time"><?= htmlspecialchars(growumFormatDate($post['createdAt']), ENT_QUOTES, 'UTF-8') ?></small>
+                    </span>
+                </a>
+                <?php if ((int) ($post['isSticky'] ?? 0) === 1): ?>
+                    <span class="g-badge"><span class="g-ico g-ico--pin" aria-hidden="true"></span>Pinned</span>
+                <?php endif; ?>
+            </header>
 
-            <?php if (!empty($post['profilePicture'])): ?>
-
-                <img
-                    src="uploads/<?= htmlspecialchars($post['profilePicture'], ENT_QUOTES, 'UTF-8') ?>"
-                    alt="Author's profile picture"
-                    width="45"
-                    height="45"
-                    style="object-fit: cover; border-radius: 50%;"
-                >
-
+            <?php if (trim((string) $post['content']) !== ''): ?>
+                <p class="g-post__text"><?= htmlspecialchars($post['content'], ENT_QUOTES, 'UTF-8') ?></p>
             <?php endif; ?>
-
-            <strong>
-                <?= htmlspecialchars($post['username'], ENT_QUOTES, 'UTF-8') ?>
-            </strong>
-
-            </a>
-
-            <br>
-
-            <small>
-                <?= htmlspecialchars($post['createdAt'], ENT_QUOTES, 'UTF-8') ?>
-            </small>
-
-            <p style="white-space: pre-wrap;">
-                <?= htmlspecialchars($post['content'], ENT_QUOTES, 'UTF-8') ?>
-            </p>
 
             <?php if (!empty($post['image'])): ?>
-
-                <img
-                    src="uploads/posts/<?= htmlspecialchars($post['image'], ENT_QUOTES, 'UTF-8') ?>"
-                    alt="Post image"
-                    style="max-width: 100%; margin-top: 10px;"
-                >
-                
+                <a class="g-post__media" href="posts/viewPost.php?id=<?= (int) $post['id'] ?>">
+                    <img
+                        src="uploads/posts/<?= htmlspecialchars($post['image'], ENT_QUOTES, 'UTF-8') ?>"
+                        alt="Post image by <?= htmlspecialchars($post['username'], ENT_QUOTES, 'UTF-8') ?>"
+                        loading="lazy"
+                    >
+                </a>
             <?php endif; ?>
+
             <?php
                 $hasLiked = $like->hasLiked(
                     (int) $_SESSION['user_id'],
@@ -243,116 +245,41 @@ foreach ($posts as $stickyPost) {
                 $commentCount = (int) ($post['comment_count'] ?? 0);
             ?>
 
-            <form
-                action="<?= $hasLiked ? 'posts/unlikePost.php' : 'posts/likePost.php' ?>"
-                method="POST"
-            >
-                <input
-                    type="hidden"
-                    name="csrf_token"
-                    value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
+            <div class="g-post__footer">
+                <form
+                    action="<?= $hasLiked ? 'posts/unlikePost.php' : 'posts/likePost.php' ?>"
+                    method="POST"
                 >
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
+                    >
 
-                <input
-                    type="hidden"
-                    name="post_id"
-                    value="<?= (int) $post['id'] ?>"
-                >
+                    <input
+                        type="hidden"
+                        name="post_id"
+                        value="<?= (int) $post['id'] ?>"
+                    >
 
-                <button type="submit">
-                    <?= $hasLiked ? '💔 Unlike' : '❤️ Like' ?>
-                    (<?= $likeCount ?>)
-                </button>
-            </form>
-            <p>
-                💬 <?= $commentCount ?> comments
-            </p>
-            <form action="posts/createComment.php" method="POST">
+                    <button type="submit" class="g-like<?= $hasLiked ? ' is-liked' : '' ?>">
+                        <span class="g-ico <?= $hasLiked ? 'g-ico--like-filled' : 'g-ico--like' ?>" aria-hidden="true"></span>
+                        <span class="g-visually-hidden"><?= $hasLiked ? 'Unlike' : 'Like' ?>,</span>
+                        <?= $likeCount ?>
+                        <span class="g-visually-hidden">likes</span>
+                    </button>
+                </form>
 
-                <input
-                    type="hidden"
-                    name="csrf_token"
-                    value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
-                >
+                <a class="g-meta-link g-thread-toggle--open" href="#post-<?= (int) $post['id'] ?>">
+                    <span class="g-ico g-ico--comment" aria-hidden="true"></span>
+                    <?= $commentCount ?> <?= $commentCount === 1 ? 'comment' : 'comments' ?>
+                </a>
+                <a class="g-meta-link g-thread-toggle--close" href="#feed-closed">
+                    <span class="g-ico g-ico--close" aria-hidden="true"></span>
+                    Hide comments
+                </a>
 
-                <input
-                    type="hidden"
-                    name="post_id"
-                    value="<?= (int) $post['id'] ?>"
-                >
-
-                <textarea
-                    name="content"
-                    placeholder="Write a comment..."
-                    maxlength="1000"
-                    required
-                ></textarea>
-
-                <button type="submit">Post Comment</button>
-
-            </form>
-            <?php
-            $postId = (int) $post['id'];
-            $loggedInUserId = (int) $_SESSION['user_id'];
-
-            $comments = $comment->getComments($postId);
-
-            $replyAction = 'posts/createComment.php';
-            $deleteCommentAction = 'posts/deleteComment.php';
-            $returnTo = 'feed';
-            ?>
-
-            <div class="comments">
-
-                <?php foreach ($comments as $singleComment): ?>
-
-                    <div class="comment">
-
-                        <strong>
-                            <?= htmlspecialchars($singleComment['username'], ENT_QUOTES, 'UTF-8') ?>
-                        </strong>
-
-                        <p>
-                            <?= nl2br(htmlspecialchars($singleComment['content'], ENT_QUOTES, 'UTF-8')) ?>
-                        </p>
-                        <?php if ((int) $singleComment['user_id'] === (int) $_SESSION['user_id']): ?>
-
-                            <form action="posts/deleteComment.php" method="POST"
-                            onsubmit="return confirm('Are you sure you want to delete this comment and all its replies?');">
-
-                            <input
-                                type="hidden"
-                                name="csrf_token"
-                                value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
-                            >
-
-                            <input
-                                type="hidden"
-                                name="comment_id"
-                                value="<?= (int) $singleComment['id'] ?>"
-                            >
-                            <input
-                                type="hidden"
-                                name="post_id"
-                                value="<?= (int) $post['id'] ?>"
-                             >
-
-                            <button type="submit">Delete Comment</button>
-
-                            </form>
-
-                    <?php endif; ?>
-
-                    <?php
-                    include __DIR__ . '/../includes/components/replyComment.php';
-                    include __DIR__ . '/../includes/components/displayReplies.php';
-                    ?>
-
-                    </div>
-
-                    <?php endforeach; ?>
-
-                </div>
+                <a class="g-meta-link" href="posts/viewPost.php?id=<?= (int) $post['id'] ?>">Open</a>
 
                 <?php
                     $postId = (int) $post['id'];
@@ -363,13 +290,110 @@ foreach ($posts as $stickyPost) {
 
                     include __DIR__ . '/../includes/components/deletePostButton.php';
                 ?>
+            </div>
+
+            <div class="g-thread">
+                <form class="g-comment-form" action="posts/createComment.php" method="POST">
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
+                    >
+
+                    <input
+                        type="hidden"
+                        name="post_id"
+                        value="<?= (int) $post['id'] ?>"
+                    >
+
+                    <label class="g-visually-hidden" for="comment-<?= (int) $post['id'] ?>">Write a comment</label>
+                    <textarea
+                        id="comment-<?= (int) $post['id'] ?>"
+                        name="content"
+                        placeholder="Write a comment..."
+                        maxlength="1000"
+                        required
+                    ></textarea>
+
+                    <button type="submit">Post Comment</button>
+
+                </form>
+                <?php
+                $postId = (int) $post['id'];
+                $loggedInUserId = (int) $_SESSION['user_id'];
+
+                $comments = $comment->getComments($postId);
+
+                $replyAction = 'posts/createComment.php';
+                $deleteCommentAction = 'posts/deleteComment.php';
+                $returnTo = 'feed';
+                ?>
+
+                <div class="comments">
+
+                    <?php foreach ($comments as $singleComment): ?>
+
+                        <div class="comment">
+
+                            <div class="g-comment__head">
+                                <?= growumAvatar($singleComment['profilePicture'] ?? null, $singleComment['username'], '', 'sm') ?>
+                                <a class="g-comment__name" href="userProfile/profile.php?id=<?= (int) $singleComment['user_id'] ?>">
+                                    <?= htmlspecialchars($singleComment['username'], ENT_QUOTES, 'UTF-8') ?>
+                                </a>
+                                <small class="g-comment__time"><?= htmlspecialchars(growumFormatDate($singleComment['createdAt']), ENT_QUOTES, 'UTF-8') ?></small>
+                            </div>
+
+                            <p>
+                                <?= nl2br(htmlspecialchars($singleComment['content'], ENT_QUOTES, 'UTF-8')) ?>
+                            </p>
+
+                            <div class="g-comment__tools">
+                            <?php if ((int) $singleComment['user_id'] === (int) $_SESSION['user_id']): ?>
+
+                                <form action="posts/deleteComment.php" method="POST"
+                                onsubmit="return confirm('Are you sure you want to delete this comment and all its replies?');">
+
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="comment_id"
+                                    value="<?= (int) $singleComment['id'] ?>"
+                                >
+                                <input
+                                    type="hidden"
+                                    name="post_id"
+                                    value="<?= (int) $post['id'] ?>"
+                                 >
+
+                                <button type="submit" class="g-btn--danger-quiet">Delete Comment</button>
+
+                                </form>
+
+                            <?php endif; ?>
+
+                            <?php include __DIR__ . '/../includes/components/replyComment.php'; ?>
+                            </div>
+
+                            <?php include __DIR__ . '/../includes/components/displayReplies.php'; ?>
+
+                        </div>
+
+                    <?php endforeach; ?>
 
                 </div>
+            </div>
 
-                <?php endforeach; ?>
+        </article>
 
-                <?php endif; ?>
+    <?php endforeach; ?>
+    </div>
 
 <?php endif; ?>
 
- 
+<?php endif; ?>

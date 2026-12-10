@@ -6,6 +6,8 @@ $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 require_once '../classes/auth.php';
 $auth = new Auth();
 $auth->requireLogin($pdo);
+$auth->requirePost();
+$auth->validateCsrf();
 
 if (isset($_POST['changeUsername'])) {
     $newUsername = trim($_POST['newUsername'] ?? '');

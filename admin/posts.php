@@ -25,9 +25,10 @@ $query->execute();
 $posts = $query->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
-<h2>Manage Posts 📸</h2>
+<h2 class="g-section-title">Manage Posts</h2>
 
-<table border="1" cellpadding="10">
+<div class="g-table-wrap">
+<table class="g-table">
     <tr>
         <th>ID</th>
         <th>Author</th>
@@ -39,41 +40,47 @@ $posts = $query->fetchAll(PDO::FETCH_ASSOC);
 
     <?php foreach ($posts as $post): ?>
         <tr>
-            <td><?= (int) $post['id'] ?></td>
+            <td data-label="ID">
+                <?= (int) $post['id'] ?>
+                <?php if ((int) $post['isSticky'] === 1): ?>
+                    <br><span class="g-badge"><span class="g-ico g-ico--pin" aria-hidden="true"></span>Pinned</span>
+                <?php endif; ?>
+            </td>
 
-            <td>
+            <td data-label="Author">
                 <a href="../userProfile/profile.php?id=<?= (int) $post['user_id'] ?>">
                     <?= htmlspecialchars($post['username'], ENT_QUOTES, 'UTF-8') ?>
                 </a>
             </td>
 
-            <td>
+            <td data-label="Image">
                 <?php if (!empty($post['image'])): ?>
                     <img
+                        class="g-thumb"
                         src="../uploads/posts/<?= htmlspecialchars($post['image'], ENT_QUOTES, 'UTF-8') ?>"
                         alt="Post image"
-                        width="100"
+                        loading="lazy"
                     >
                 <?php else: ?>
-                    No image
+                    <span class="g-pill">No image</span>
                 <?php endif; ?>
             </td>
 
-            <td>
+            <td data-label="Content" class="g-table__content">
                 <?= htmlspecialchars($post['content'] ?? '', ENT_QUOTES, 'UTF-8') ?>
             </td>
 
-            <td>
+            <td data-label="Created">
                 <?= htmlspecialchars($post['createdAt'], ENT_QUOTES, 'UTF-8') ?>
             </td>
 
-            <td>
-                
-            <td>
-                <a href="../posts/viewPost.php?id=<?= (int) $post['id'] ?>">
+            <td data-label="Actions">
+                <div class="g-table__actions">
+                <a class="g-btn g-btn--ghost g-btn--small" href="../posts/viewPost.php?id=<?= (int) $post['id'] ?>">
                     View Post
                 </a>
-                <a href="index.php?page=editPost&id=<?= (int) $post['id'] ?>#editPostForm">
+                <a class="g-btn g-btn--ghost g-btn--small" href="index.php?page=editPost&id=<?= (int) $post['id'] ?>#editPostForm">
+                    <span class="g-ico g-ico--edit" aria-hidden="true"></span>
                     Edit Post
                 </a>
                 <form action="deletePost.php" method="POST"
@@ -85,7 +92,10 @@ $posts = $query->fetchAll(PDO::FETCH_ASSOC);
                     <input type="hidden" name="post_id"
                         value="<?= (int) $post['id'] ?>">
 
-                    <button type="submit">Delete Post</button>
+                    <button type="submit" class="g-btn--danger g-btn--small">
+                        <span class="g-ico g-ico--delete" aria-hidden="true"></span>
+                        Delete Post
+                    </button>
 
                 </form>
 
@@ -99,16 +109,22 @@ $posts = $query->fetchAll(PDO::FETCH_ASSOC);
 
                         <?php if ((int) $post['isSticky'] === 1): ?>
                             <input type="hidden" name="sticky_action" value="unpin">
-                            <button type="submit">Unpin</button>
+                            <button type="submit" class="g-btn--ghost g-btn--small">
+                                <span class="g-ico g-ico--pin" aria-hidden="true"></span>
+                                Unpin
+                            </button>
                         <?php else: ?>
                             <input type="hidden" name="sticky_action" value="pin">
-                            <button type="submit">Pin</button>
+                            <button type="submit" class="g-btn--small">
+                                <span class="g-ico g-ico--pin" aria-hidden="true"></span>
+                                Pin
+                            </button>
                         <?php endif; ?>
                     </form>
                 <?php endif; ?>
-            </td>
-
+                </div>
             </td>
         </tr>
     <?php endforeach; ?>
 </table>
+</div>

@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/viewHelpers.php';
+
 $replies = $comment->getReplies(
     (int) $singleComment['id']
 );
@@ -6,12 +8,16 @@ $replies = $comment->getReplies(
 
 <?php foreach ($replies as $reply): ?>
 
-    <div class="comment-reply"
-        style="margin-left: 30px; padding-left: 10px; border-left: 2px solid #ccc;">
+    <div class="comment-reply">
 
-        <strong>
-            <?= htmlspecialchars($reply['username'], ENT_QUOTES, 'UTF-8') ?>
-        </strong>
+        <div class="g-comment__head">
+            <?= growumAvatar($reply['profilePicture'] ?? null, $reply['username'], $growumBase ?? '', 'sm') ?>
+            <a class="g-comment__name" href="<?= htmlspecialchars(($growumBase ?? '') . 'userProfile/profile.php?id=' . (int) $reply['user_id'], ENT_QUOTES, 'UTF-8') ?>">
+                <?= htmlspecialchars($reply['username'], ENT_QUOTES, 'UTF-8') ?>
+            </a>
+            <small class="g-comment__time"><?= htmlspecialchars(growumFormatDate($reply['createdAt']), ENT_QUOTES, 'UTF-8') ?></small>
+        </div>
+        <span class="g-reply-to">Replying to <?= htmlspecialchars($singleComment['username'], ENT_QUOTES, 'UTF-8') ?></span>
 
         <p>
             <?= nl2br(htmlspecialchars($reply['content'], ENT_QUOTES, 'UTF-8')) ?>
@@ -19,6 +25,7 @@ $replies = $comment->getReplies(
 
         <?php if ((int) $reply['user_id'] === $loggedInUserId): ?>
 
+            <div class="g-comment__tools">
             <form
                 action="<?= htmlspecialchars($deleteCommentAction, ENT_QUOTES, 'UTF-8') ?>"
                 method="POST"
@@ -40,9 +47,10 @@ $replies = $comment->getReplies(
                     name="return_to"
                     value="<?= htmlspecialchars($returnTo, ENT_QUOTES, 'UTF-8') ?>">
 
-                <button type="submit">Delete Reply</button>
+                <button type="submit" class="g-btn--danger-quiet">Delete Reply</button>
 
             </form>
+            </div>
 
         <?php endif; ?>
 

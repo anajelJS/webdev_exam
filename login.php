@@ -26,30 +26,28 @@ require_once 'includes/theme.php';
     <link rel="stylesheet" href="css/style.css">
 </head>
 
-<body>
+<body class="g-body g-page-auth">
 
-    <h1>Log in</h1>
+<main id="main" class="g-auth">
+
+<div class="g-auth__card">
+
+    <span class="g-auth__mark" aria-hidden="true"></span>
+    <h1 class="g-auth__title">Growum</h1>
+    <p class="g-auth__subtitle">A slower space to grow together</p>
+
+    <h2 class="g-visually-hidden">Log in</h2>
 
     <?php if ($status === 'failed'): ?>
-        <p>Something went wrong. Please try again.</p>
+        <p class="g-notice g-notice--error">Something went wrong. Please try again.</p>
     <?php elseif ($status === 'limited'): ?>
-        <p>Too many login attempts. Please wait 15 minutes and try again.</p>
+        <p class="g-notice g-notice--error">Too many login attempts. Please wait 15 minutes and try again.</p>
     <?php endif; ?>
-
-    <form action="loginAccount.php" method="post">
-        <input
-            type="hidden"
-            name="csrf_token"
-            value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
-        >
-        <input type="text" name="username" placeholder="Username">
-        <input type="password" name="password" placeholder="Password">
-        <input type="submit" name="loginAccount" value="Log in">
-    </form>
 
 <?php if ($banMessage !== null): ?>
 
-<div class="ban-message">
+<div class="ban-message g-notice g-notice--error">
+<div>
 
     <h3>Your account has been suspended.</h3>
 
@@ -67,10 +65,39 @@ require_once 'includes/theme.php';
     </p>
 
 </div>
+</div>
 
 <?php endif; ?>
 
-    <a href="signup.php">Don't have an account? Create account</a>
+    <form class="g-form" action="loginAccount.php" method="post">
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
+        >
+        <div class="g-input-icon">
+            <span class="g-ico g-ico--profile" aria-hidden="true"></span>
+            <label class="g-visually-hidden" for="login-username">Username</label>
+            <input type="text" id="login-username" name="username" placeholder="Username" autocomplete="username">
+        </div>
+        <div class="g-input-icon">
+            <span class="g-ico g-ico--lock" aria-hidden="true"></span>
+            <label class="g-visually-hidden" for="login-password">Password</label>
+            <input type="password" id="login-password" name="password" placeholder="Password" autocomplete="current-password">
+        </div>
+        <input type="submit" name="loginAccount" value="Log in" class="g-btn--block">
+    </form>
+
+    <p class="g-auth__alt">Don't have an account? <a href="signup.php">Create account</a></p>
+
+    <span class="g-auth__vignette" aria-hidden="true"></span>
+    <p class="g-auth__tagline">Intentional social media for a kinder, calmer online world.</p>
+
+</div>
+
+<div class="g-auth__hills" aria-hidden="true"></div>
+
+</main>
 
 </body>
 

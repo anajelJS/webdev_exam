@@ -7,7 +7,8 @@ require_once '../classes/auth.php';
 
 $auth = new Auth();
 $auth->requireLogin($pdo);
-
+$auth->requirePost();
+$auth->validateCsrf();
 
 if (
     isset($_POST['deleteAccount']) &&

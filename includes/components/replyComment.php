@@ -1,6 +1,6 @@
 
 <details>
-    <summary style="cursor: pointer;">Reply</summary>
+    <summary>Reply</summary>
 
     <form action="<?= htmlspecialchars($replyAction, ENT_QUOTES, 'UTF-8') ?>"
         method="POST">
@@ -29,14 +29,18 @@
             value="<?= htmlspecialchars($returnTo, ENT_QUOTES, 'UTF-8') ?>"
         >
 
+        <label class="g-visually-hidden" for="reply-<?= (int) $singleComment['id'] ?>">
+            Reply to <?= htmlspecialchars($singleComment['username'], ENT_QUOTES, 'UTF-8') ?>
+        </label>
         <textarea
+            id="reply-<?= (int) $singleComment['id'] ?>"
             name="content"
             placeholder="Write a reply..."
             maxlength="1000"
             required
         ></textarea>
 
-        <button type="submit">Post Reply</button>
+        <button type="submit" class="g-btn--small">Post Reply</button>
 
     </form>
 </details>

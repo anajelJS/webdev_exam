@@ -29,7 +29,9 @@ if (!$targetUser || $targetUser['role'] === 'admin'
 }
 ?>
 
-<h2 id="banForm">Ban User</h2>
+<section class="g-card g-panel--danger g-admin-form" id="banForm">
+
+<h2>Ban User</h2>
 
 <p>
     You are about to ban
@@ -38,7 +40,7 @@ if (!$targetUser || $targetUser['role'] === 'admin'
     </strong>.
 </p>
 
-<form action="updateBanStatus.php" method="POST"
+<form class="g-form" action="updateBanStatus.php" method="POST"
     onsubmit="return confirm('Are you sure you want to ban this user?');">
 
     <input type="hidden" name="csrf_token"
@@ -47,24 +49,28 @@ if (!$targetUser || $targetUser['role'] === 'admin'
     <input type="hidden" name="user_id"
         value="<?= (int) $targetUser['id'] ?>">
 
-    <label for="banReason">Reason for banning:</label>
+    <div class="g-field">
+        <label for="banReason">Reason for banning:</label>
 
-    <br>
+        <textarea
+            id="banReason"
+            name="banReason"
+            maxlength="500"
+            placeholder="Enter a reason..."
+            required
+        ></textarea>
+        <span class="g-field__hint">The user sees this reason when they try to log in.</span>
+    </div>
 
-    <textarea
-        id="banReason"
-        name="banReason"
-        maxlength="500"
-        placeholder="Enter a reason..."
-        required
-    ></textarea>
+    <div class="g-actions">
+        <button type="submit" name="action" value="ban" class="g-btn--danger">
+            <span class="g-ico g-ico--ban" aria-hidden="true"></span>
+            Confirm Ban
+        </button>
 
-    <br>
-
-    <button type="submit" name="action" value="ban">
-        Confirm Ban
-    </button>
-
-    <a href="index.php?page=users">Cancel</a>
+        <a class="g-btn g-btn--quiet" href="index.php?page=users">Cancel</a>
+    </div>
 
 </form>
+
+</section>

@@ -25,9 +25,10 @@ $query->execute();
 $comments = $query->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
-<h2>Manage Comments 💬</h2>
+<h2 class="g-section-title">Manage Comments</h2>
 
-<table border="1" cellpadding="10">
+<div class="g-table-wrap">
+<table class="g-table">
     <tr>
         <th>ID</th>
         <th>Author</th>
@@ -39,36 +40,37 @@ $comments = $query->fetchAll(PDO::FETCH_ASSOC);
 
     <?php foreach ($comments as $comment): ?>
         <tr>
-            <td><?= (int) $comment['id'] ?></td>
+            <td data-label="ID"><?= (int) $comment['id'] ?></td>
 
-            <td>
+            <td data-label="Author">
                 <a href="../userProfile/profile.php?id=<?= (int) $comment['user_id'] ?>">
                     <?= htmlspecialchars($comment['username'], ENT_QUOTES, 'UTF-8') ?>
                 </a>
             </td>
 
-            <td>
+            <td data-label="Comment" class="g-table__content">
                 <?= htmlspecialchars($comment['content'], ENT_QUOTES, 'UTF-8') ?>
             </td>
 
-            <td>
+            <td data-label="Type">
                 <?php if ($comment['parent_comment_id'] !== null): ?>
-                    Reply
+                    <span class="g-pill">Reply</span>
                 <?php else: ?>
-                    Comment
+                    <span class="g-pill g-pill--admin">Comment</span>
                 <?php endif; ?>
             </td>
 
-            <td>
+            <td data-label="Created">
                 <?= htmlspecialchars($comment['createdAt'], ENT_QUOTES, 'UTF-8') ?>
             </td>
 
-                        
-            <td>
-                <a href="../posts/viewPost.php?id=<?= (int) $comment['post_id'] ?>">
+            <td data-label="Actions">
+                <div class="g-table__actions">
+                <a class="g-btn g-btn--ghost g-btn--small" href="../posts/viewPost.php?id=<?= (int) $comment['post_id'] ?>">
                     View Post
                 </a>
-                <a href="index.php?page=editComment&id=<?= (int) $comment['id'] ?>#editCommentForm">
+                <a class="g-btn g-btn--ghost g-btn--small" href="index.php?page=editComment&id=<?= (int) $comment['id'] ?>#editCommentForm">
+                    <span class="g-ico g-ico--edit" aria-hidden="true"></span>
                     Edit Comment
                 </a>
 
@@ -81,11 +83,16 @@ $comments = $query->fetchAll(PDO::FETCH_ASSOC);
                     <input type="hidden" name="comment_id"
                         value="<?= (int) $comment['id'] ?>">
 
-                    <button type="submit">Delete Comment</button>
+                    <button type="submit" class="g-btn--danger g-btn--small">
+                        <span class="g-ico g-ico--delete" aria-hidden="true"></span>
+                        Delete Comment
+                    </button>
 
                 </form>
+                </div>
             </td>
 
         </tr>
     <?php endforeach; ?>
 </table>
+</div>
