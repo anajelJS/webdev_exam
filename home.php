@@ -130,7 +130,11 @@ switch ($page) {
 
 </main>
 
+<div id="g-like-live" class="g-visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
 <?php include 'includes/components/siteFooter.php'; ?>
+
+<script src="js/feed-likes.js" defer></script>
 
 </body>
 

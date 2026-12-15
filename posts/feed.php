@@ -247,8 +247,10 @@ foreach ($posts as $stickyPost) {
 
             <div class="g-post__footer">
                 <form
+                    class="g-like-form"
                     action="<?= $hasLiked ? 'posts/unlikePost.php' : 'posts/likePost.php' ?>"
                     method="POST"
+                    data-liked="<?= $hasLiked ? '1' : '0' ?>"
                 >
                     <input
                         type="hidden"
@@ -262,10 +264,14 @@ foreach ($posts as $stickyPost) {
                         value="<?= (int) $post['id'] ?>"
                     >
 
-                    <button type="submit" class="g-like<?= $hasLiked ? ' is-liked' : '' ?>">
+                    <button
+                        type="submit"
+                        class="g-like<?= $hasLiked ? ' is-liked' : '' ?>"
+                        aria-pressed="<?= $hasLiked ? 'true' : 'false' ?>"
+                    >
                         <span class="g-ico <?= $hasLiked ? 'g-ico--like-filled' : 'g-ico--like' ?>" aria-hidden="true"></span>
-                        <span class="g-visually-hidden"><?= $hasLiked ? 'Unlike' : 'Like' ?>,</span>
-                        <?= $likeCount ?>
+                        <span class="g-visually-hidden g-like__action"><?= $hasLiked ? 'Unlike' : 'Like' ?></span>
+                        <span class="g-like__count"><?= $likeCount ?></span>
                         <span class="g-visually-hidden">likes</span>
                     </button>
                 </form>
